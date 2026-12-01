@@ -88,16 +88,18 @@ export default function App() {
       <LoginPage
         onNavigate={handleNavigate}
         onLoginSuccess={handleLoginSuccess}
+        initialTab="masuk"
       />
     );
   }
 
-  // Render Register View if active
+  // Render Register View — same LoginPage layout with register tab active
   if (currentView === 'register') {
     return (
-      <RegisterPage
+      <LoginPage
         onNavigate={handleNavigate}
         onLoginSuccess={handleLoginSuccess}
+        initialTab="daftar"
       />
     );
   }

@@ -139,32 +139,7 @@ export default function Testimonials() {
           ))}
         </div>
 
-        {/* Bottom Guarantee Banner */}
-        <div className="mt-12 bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4 text-left">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-800 flex items-center justify-center flex-shrink-0">
-              <Camera className="w-6 h-6 text-amber-700" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-slate-900">
-                Punya Dokumentasi Kontingen Anda Bersama Kami?
-              </h4>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Kirimkan foto parade atau lomba Anda melalui WhatsApp resmi untuk ditampilkan di galeri kebanggaan Marching Pose!
-              </p>
-            </div>
-          </div>
 
-          <a
-            href="https://wa.me/6281251316106?text=Halo%20Ibu%20Nur%20Herwiyanti%2C%20saya%20ingin%20berbagi%20foto%20dokumentasi%20penampilan%20kontingen%20kami"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#0a192f] hover:bg-[#06101e] text-white text-xs font-bold px-5 py-3 rounded-xl shadow-sm transition-all hover:scale-[1.02] flex-shrink-0"
-          >
-            <span>Kirim Foto Dokumentasi</span>
-            <ArrowRight className="w-4 h-4" />
-          </a>
-        </div>
 
       </div>
 
