@@ -81,7 +81,7 @@ export const PRODUCTS = [
     desc: 'Dua lapis head (double head) dengan mallet premium, respon bass dalam berbobot dan resonansi kuat untuk outdoor.',
     price: 150000,
     priceUnit: 'hari',
-    image: 'https://images.unsplash.com/photo-1520523839898-507127021b3a?auto=format&fit=crop&w=800&q=80',
+    image: '/products/bass drum.jpeg',
     details: {
       specs: [
         'Pilihan Ukuran: 18", 20", 22", atau 24" Inch',
@@ -278,7 +278,7 @@ export const PRODUCTS = [
     desc: 'Sepasang simbal kuningan tebal dengan bantalan kulit empuk dan tali strap kulit asli, suara nyaring membahana untuk parade jalanan.',
     price: 80000,
     priceUnit: 'set',
-    image: 'https://images.unsplash.com/photo-1543443436-159670087799?auto=format&fit=crop&w=800&q=80',
+    image: '/products/Cymbals.png',
     details: {
       specs: [
         'Bahan: Brass B20 alloy solid bersuara tajam & sustaining renyah',

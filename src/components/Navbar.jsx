@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { NAV_LINKS, WORKSHOP_INFO } from '../data/mockData';
-import { Menu, X, MessageCircle, Music, User, LogIn, LogOut, Sparkles } from 'lucide-react';
+import { Menu, X, MessageCircle, Music, User, LogIn, LogOut, Sparkles, LayoutDashboard } from 'lucide-react';
 
-export default function Navbar({ onOpenWhatsAppModal, onOpenAuthModal, currentUser, onLogout }) {
+export default function Navbar({ onOpenWhatsAppModal, onOpenAuthModal, onNavigate, currentUser, onLogout }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -73,26 +73,35 @@ export default function Navbar({ onOpenWhatsAppModal, onOpenAuthModal, currentUs
           <div className="hidden md:flex items-center gap-2 sm:gap-2.5">
             {/* User Profile or Login/Register Button */}
             {currentUser ? (
-              <div className="flex items-center gap-2 bg-white/90 hover:bg-white p-1 pr-3 rounded-full border border-slate-200/80 shadow-2xs transition-all">
-                <div className="w-7 h-7 rounded-full bg-[#071527] text-amber-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
-                  {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
-                </div>
-                <div className="text-left text-xs">
-                  <span className="block font-bold text-slate-800 leading-tight max-w-[110px] truncate">
-                    {currentUser.name}
-                  </span>
-                  <span className="block text-[9px] text-slate-500 leading-none">
-                    {currentUser.school || 'Terdaftar'}
-                  </span>
-                </div>
+              <>
                 <button
-                  onClick={onLogout}
-                  title="Keluar (Logout)"
-                  className="ml-1 p-1 text-slate-400 hover:text-red-600 rounded-full transition-colors"
+                  onClick={() => onNavigate('customer')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-bold text-navy-900 shadow-2xs transition-colors hover:bg-white"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LayoutDashboard className="h-3.5 w-3.5" />
+                  <span>Portal Pelanggan</span>
                 </button>
-              </div>
+                <div className="flex items-center gap-2 bg-white/90 hover:bg-white p-1 pr-3 rounded-full border border-slate-200/80 shadow-2xs transition-all">
+                  <div className="w-7 h-7 rounded-full bg-[#071527] text-amber-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
+                    {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
+                  </div>
+                  <div className="text-left text-xs">
+                    <span className="block font-bold text-slate-800 leading-tight max-w-[110px] truncate">
+                      {currentUser.name}
+                    </span>
+                    <span className="block text-[9px] text-slate-500 leading-none">
+                      {currentUser.school || 'Terdaftar'}
+                    </span>
+                  </div>
+                  <button
+                    onClick={onLogout}
+                    title="Keluar (Logout)"
+                    className="ml-1 p-1 text-slate-400 hover:text-red-600 rounded-full transition-colors"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </>
             ) : (
               <button
                 onClick={onOpenAuthModal}
@@ -139,23 +148,35 @@ export default function Navbar({ onOpenWhatsAppModal, onOpenAuthModal, currentUs
         {mobileMenuOpen && (
           <div className="lg:hidden mt-2 bg-white/90 backdrop-blur-2xl rounded-3xl p-5 border border-white/80 shadow-2xl space-y-3 animate-fadeIn">
             {currentUser && (
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#071527] text-amber-400 font-bold text-xs flex items-center justify-center">
-                    {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
+              <>
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-full bg-[#071527] text-amber-400 font-bold text-xs flex items-center justify-center">
+                      {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-900">{currentUser.name}</h4>
+                      <p className="text-[10px] text-slate-500">{currentUser.school}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">{currentUser.name}</h4>
-                    <p className="text-[10px] text-slate-500">{currentUser.school}</p>
-                  </div>
+                  <button
+                    onClick={() => { onLogout(); setMobileMenuOpen(false); }}
+                    className="text-xs text-red-600 font-bold hover:underline"
+                  >
+                    Logout
+                  </button>
                 </div>
                 <button
-                  onClick={() => { onLogout(); setMobileMenuOpen(false); }}
-                  className="text-xs text-red-600 font-bold hover:underline"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onNavigate('customer');
+                  }}
+                  className="w-full flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-navy-900 hover:bg-slate-100"
                 >
-                  Logout
+                  <LayoutDashboard className="h-4 w-4" />
+                  Buka Portal Pelanggan
                 </button>
-              </div>
+              </>
             )}
 
             <div className="flex flex-col gap-1">

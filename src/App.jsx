@@ -14,10 +14,11 @@ import LoginPage from './components/LoginPage';
 import RegisterPage from './components/RegisterPage';
 import AdminLoginPage from './components/AdminLoginPage';
 import AiChatbot from './components/AiChatbot';
+import CustomerDashboard from './components/CustomerDashboard';
 import { PRODUCTS } from './data/mockData';
 
 export default function App() {
-  const [currentView, setCurrentView] = useState('landing'); // 'landing' | 'login' | 'register' | 'admin-login'
+  const [currentView, setCurrentView] = useState('landing'); // 'landing' | 'login' | 'register' | 'admin-login' | 'customer'
   const [selectedProductId, setSelectedProductId] = useState(null);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
@@ -39,6 +40,7 @@ export default function App() {
       if (hash === '#login') setCurrentView('login');
       else if (hash === '#register') setCurrentView('register');
       else if (hash === '#admin' || hash === '#admin-login') setCurrentView('admin-login');
+      else if (hash === '#customer' || hash.startsWith('#customer/')) setCurrentView('customer');
       else if (hash === '#beranda' || hash === '') {
         // stay or go to landing
       }
@@ -54,6 +56,7 @@ export default function App() {
     if (view === 'login') window.location.hash = '#login';
     else if (view === 'register') window.location.hash = '#register';
     else if (view === 'admin-login') window.location.hash = '#admin';
+    else if (view === 'customer') window.location.hash = '#customer/history';
     else {
       window.location.hash = '#';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -81,6 +84,19 @@ export default function App() {
   };
 
   const selectedProduct = PRODUCTS.find((p) => p.id === selectedProductId);
+
+  if (currentView === 'customer') {
+    return (
+      <CustomerDashboard
+        customer={currentUser || undefined}
+        onBackToStore={() => handleNavigate('landing')}
+        onLogout={() => {
+          handleLogout();
+          handleNavigate('landing');
+        }}
+      />
+    );
+  }
 
   // Render Login View if active
   if (currentView === 'login') {
@@ -123,6 +139,7 @@ export default function App() {
       <Navbar
         onOpenWhatsAppModal={() => setIsWhatsAppModalOpen(true)}
         onOpenAuthModal={() => handleNavigate('login')}
+        onNavigate={handleNavigate}
         currentUser={currentUser}
         onLogout={handleLogout}
       />
