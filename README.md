@@ -138,9 +138,9 @@ Seluruh pertanyaan bisnis telah diperbarui dan disesuaikan dengan dataset terbar
 
 ```text
 Marching-Pose-DS/
+├── .streamlit/
+│   └── config.toml                                    # Konfigurasi tema gelap Streamlit
 ├── dashboard/
-│   ├── .streamlit/
-│   │   └── config.toml                                # Konfigurasi tema dan server Streamlit
 │   ├── dashboard.py                                   # Aplikasi dasbor interaktif Streamlit (6 Tab + mode ?embed=true)
 │   └── main_data.csv                                  # Dataset bersih hasil Data Wrangling (6.149 baris)
 ├── data/
