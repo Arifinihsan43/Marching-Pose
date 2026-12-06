@@ -339,7 +339,6 @@ with kpi_cols[0]:
         format_rupiah_short(total_omzet),
         delta=f"Rp {total_omzet:,.0f}",
         delta_color="off",
-        delta_arrow="off",
         border=True
     )
 with kpi_cols[1]:
@@ -348,7 +347,6 @@ with kpi_cols[1]:
         f"{total_transaksi:,}",
         delta=f"{unique_cust:,} pelanggan unik",
         delta_color="off",
-        delta_arrow="off",
         border=True
     )
 with kpi_cols[2]:
@@ -357,7 +355,6 @@ with kpi_cols[2]:
         f"{total_unit:,} pcs",
         delta=f"Rata-rata {total_unit / total_transaksi:,.1f} pcs/order",
         delta_color="off",
-        delta_arrow="off",
         border=True
     )
 with kpi_cols[3]:
@@ -366,7 +363,6 @@ with kpi_cols[3]:
         format_rupiah_short(aov),
         delta="per transaksi",
         delta_color="off",
-        delta_arrow="off",
         border=True
     )
 with kpi_cols[4]:
@@ -375,7 +371,6 @@ with kpi_cols[4]:
         f"{repeat_trx_rate:.1f}%",
         delta=f"{repeat_cust}/{unique_cust} klien ({repeat_cust_rate:.1f}%) >1x",
         delta_color="off",
-        delta_arrow="off",
         border=True
     )
 

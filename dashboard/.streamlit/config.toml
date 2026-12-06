@@ -4,17 +4,4 @@ primaryColor = "#3B82F6"
 backgroundColor = "#0B0F19"
 secondaryBackgroundColor = "#111827"
 textColor = "#F8FAFC"
-borderColor = "#1F2937"
 font = "sans serif"
-showSidebarBorder = true
-
-[theme.sidebar]
-backgroundColor = "#070A12"
-secondaryBackgroundColor = "#111827"
-textColor = "#F8FAFC"
-borderColor = "#1F2937"
-
-[server]
-headless = true
-enableCORS = false
-enableXsrfProtection = false
