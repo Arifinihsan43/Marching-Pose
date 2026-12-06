@@ -235,20 +235,30 @@ with st.sidebar:
     st.divider()
     st.subheader("Filter analisis")
 
-    available_years = sorted(df_active["Tahun"].dropna().astype(int).unique().tolist())
-    selected_years = st.multiselect(
-        "Tahun analisis",
-        options=available_years,
-        default=available_years,
-        key="filter_years"
+    min_avail_date = df_active["Tanggal_Pesanan"].min().date()
+    max_avail_date = df_active["Tanggal_Pesanan"].max().date()
+    selected_date_range = st.date_input(
+        "Rentang tanggal (Kalender)",
+        value=(min_avail_date, max_avail_date),
+        min_value=min_avail_date,
+        max_value=max_avail_date,
+        format="DD/MM/YYYY",
+        key=f"filter_date_range_{active_mode}",
+        help="Pilih tanggal mulai dan akhir transaksi langsung dari kalender."
     )
+    if isinstance(selected_date_range, tuple) and len(selected_date_range) == 2:
+        start_date, end_date = selected_date_range
+    elif isinstance(selected_date_range, tuple) and len(selected_date_range) == 1:
+        start_date, end_date = selected_date_range[0], max_avail_date
+    else:
+        start_date, end_date = selected_date_range, selected_date_range
 
     available_categories = sorted(df_active["Kategori_Produk"].dropna().unique().tolist())
     selected_categories = st.multiselect(
         "Kategori produk",
         options=available_categories,
         default=available_categories,
-        key="filter_categories"
+        key=f"filter_categories_{active_mode}"
     )
 
     available_regions = sorted(df_active["Wilayah"].dropna().unique().tolist())
@@ -256,7 +266,7 @@ with st.sidebar:
         "Wilayah pengiriman",
         options=available_regions,
         default=available_regions,
-        key="filter_regions"
+        key=f"filter_regions_{active_mode}"
     )
 
     available_cust_types = sorted(df_active["Kategori_Pelanggan"].dropna().unique().tolist())
@@ -264,7 +274,7 @@ with st.sidebar:
         "Segmen pelanggan",
         options=available_cust_types,
         default=available_cust_types,
-        key="filter_cust_types"
+        key=f"filter_cust_types_{active_mode}"
     )
 
     st.divider()
@@ -277,7 +287,8 @@ with st.sidebar:
 
 # Filter Logic
 filtered_df = df_active[
-    (df_active["Tahun"].isin(selected_years))
+    (df_active["Tanggal_Pesanan"].dt.date >= start_date)
+    & (df_active["Tanggal_Pesanan"].dt.date <= end_date)
     & (df_active["Kategori_Produk"].isin(selected_categories))
     & (df_active["Wilayah"].isin(selected_regions))
     & (df_active["Kategori_Pelanggan"].isin(selected_cust_types))
@@ -328,6 +339,7 @@ with kpi_cols[0]:
         format_rupiah_short(total_omzet),
         delta=f"Rp {total_omzet:,.0f}",
         delta_color="off",
+        delta_arrow="off",
         border=True
     )
 with kpi_cols[1]:
@@ -336,6 +348,7 @@ with kpi_cols[1]:
         f"{total_transaksi:,}",
         delta=f"{unique_cust:,} pelanggan unik",
         delta_color="off",
+        delta_arrow="off",
         border=True
     )
 with kpi_cols[2]:
@@ -344,6 +357,7 @@ with kpi_cols[2]:
         f"{total_unit:,} pcs",
         delta=f"Rata-rata {total_unit / total_transaksi:,.1f} pcs/order",
         delta_color="off",
+        delta_arrow="off",
         border=True
     )
 with kpi_cols[3]:
@@ -352,6 +366,7 @@ with kpi_cols[3]:
         format_rupiah_short(aov),
         delta="per transaksi",
         delta_color="off",
+        delta_arrow="off",
         border=True
     )
 with kpi_cols[4]:
@@ -360,6 +375,7 @@ with kpi_cols[4]:
         f"{repeat_trx_rate:.1f}%",
         delta=f"{repeat_cust}/{unique_cust} klien ({repeat_cust_rate:.1f}%) >1x",
         delta_color="off",
+        delta_arrow="off",
         border=True
     )
 
@@ -420,9 +436,10 @@ with tab1:
             color="Omzet_Disp",
             color_continuous_scale="Blues",
         )
-        fig_cat_rev.update_traces(texttemplate=rev_template, textposition="outside")
+        fig_cat_rev.update_traces(texttemplate=rev_template, textposition="outside", cliponaxis=False)
         fig_cat_rev.update_layout(
             xaxis_title=rev_unit_title,
+            xaxis_range=[0, float(cat_summary["Omzet_Disp"].max()) * 1.28],
             yaxis_title="",
             height=420,
             coloraxis_showscale=False,
@@ -441,9 +458,10 @@ with tab1:
             color="Total_Unit",
             color_continuous_scale="Greens",
         )
-        fig_cat_qty.update_traces(texttemplate="%{x:,} pcs", textposition="outside")
+        fig_cat_qty.update_traces(texttemplate="%{x:,} pcs", textposition="outside", cliponaxis=False)
         fig_cat_qty.update_layout(
             xaxis_title="Volume Penjualan (Pcs)",
+            xaxis_range=[0, float(cat_summary_qty["Total_Unit"].max()) * 1.25],
             yaxis_title="",
             height=420,
             coloraxis_showscale=False,
@@ -507,7 +525,7 @@ with tab2:
     col_t2_a, col_t2_b = st.columns(2)
 
     with col_t2_a:
-        if len(selected_years) <= 2:
+        if filtered_df["Tahun"].nunique() <= 2:
             trend_df = (
                 filtered_df.groupby("Bulan_Tahun")
                 .agg(Total_Omzet=("Total_Harga", "sum"), Total_Pesanan=("ID_Pesanan", "count"))
@@ -533,7 +551,7 @@ with tab2:
             y_title = "Omzet (Miliar Rupiah)"
 
         fig_tr = px.line(trend_df, x=x_col, y="Omzet_Disp", markers=True, title=chart_title)
-        fig_tr.update_traces(line=dict(color="#1E40AF", width=3), marker=dict(size=8))
+        fig_tr.update_traces(line=dict(color="#60A5FA", width=3), marker=dict(size=8))
         fig_tr.update_layout(xaxis_title=x_label, yaxis_title=y_title, height=390)
         st.plotly_chart(fig_tr, width="stretch", alt="Tren omzet berdasarkan periode waktu")
 
@@ -644,8 +662,14 @@ with tab3:
             color="AOV_Jt",
             color_continuous_scale="Purples",
         )
-        fig_aov.update_traces(texttemplate="Rp %{x:,.2f} Jt", textposition="outside")
-        fig_aov.update_layout(xaxis_title="AOV (Juta Rupiah)", yaxis_title="", height=400, coloraxis_showscale=False)
+        fig_aov.update_traces(texttemplate="Rp %{x:,.2f} Jt", textposition="outside", cliponaxis=False)
+        fig_aov.update_layout(
+            xaxis_title="AOV (Juta Rupiah)",
+            xaxis_range=[0, float(seg_aov_plot["AOV_Jt"].max()) * 1.28],
+            yaxis_title="",
+            height=400,
+            coloraxis_showscale=False,
+        )
         st.plotly_chart(fig_aov, width="stretch", alt="Rata-rata nilai pesanan AOV per segmen pelanggan")
 
     with col_t3_b:
@@ -666,8 +690,14 @@ with tab3:
             color="Omzet_Disp",
             color_continuous_scale="Teal",
         )
-        fig_wil.update_traces(texttemplate=w_tmpl, textposition="outside")
-        fig_wil.update_layout(xaxis_title=w_title, yaxis_title="", height=400, coloraxis_showscale=False)
+        fig_wil.update_traces(texttemplate=w_tmpl, textposition="outside", cliponaxis=False)
+        fig_wil.update_layout(
+            xaxis_title=w_title,
+            xaxis_range=[0, float(wil_summary["Omzet_Disp"].max()) * 1.28],
+            yaxis_title="",
+            height=400,
+            coloraxis_showscale=False,
+        )
         st.plotly_chart(fig_wil, width="stretch", alt="Sebaran omzet berdasarkan wilayah pengiriman Indonesia")
 
     omzet_diy = wil_summary.loc[wil_summary["Wilayah"] == "D.I. Yogyakarta", "Total_Omzet"].sum()
@@ -761,9 +791,9 @@ with tab4:
                 markers=True,
                 title=f"Eskalasi Harga Satuan '{selected_item}' (Inflasi RI & PPN 11%)",
             )
-            fig_inf.add_vrect(x0=2019.6, x1=2021.4, fillcolor="#FEE2E2", opacity=0.5, line_width=0, annotation_text="COVID-19")
-            fig_inf.add_vline(x=2022, line_dash="dash", line_color="#D97706", annotation_text="PPN 11%")
-            fig_inf.update_traces(line=dict(color="#059669", width=3), marker=dict(size=8))
+            fig_inf.add_vrect(x0=2019.6, x1=2021.4, fillcolor="rgba(239, 68, 68, 0.22)", line_width=0, annotation_text="COVID-19")
+            fig_inf.add_vline(x=2022, line_dash="dash", line_color="#F59E0B", annotation_text="PPN 11%")
+            fig_inf.update_traces(line=dict(color="#34D399", width=3), marker=dict(size=8))
             fig_inf.update_layout(xaxis_title="Tahun", yaxis_title="Rata-rata Harga Satuan (Rp)", height=340)
             st.plotly_chart(fig_inf, width="stretch", alt="Tren eskalasi harga satuan produk 2015 sampai 2026")
 
