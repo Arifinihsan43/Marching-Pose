@@ -4,827 +4,1058 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import Ridge
 
 # ---------------------------------------------------------
-# 1. Page Configuration & Custom CSS
+# 1. Page Configuration
 # ---------------------------------------------------------
+is_embed = str(st.query_params.get("embed", "false")).lower() == "true"
+
 st.set_page_config(
     page_title="Marching Pose - Sales & Order Analytics",
     page_icon="🥁",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed" if is_embed else "expanded"
 )
 
-st.markdown("""
-<style>
-    .main-header {
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: #1E3A8A;
-        margin-bottom: 0.2rem;
-    }
-    .sub-header {
-        font-size: 1.05rem;
-        color: #4B5563;
-        margin-bottom: 1.5rem;
-    }
-    .metric-card {
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 15px;
-        text-align: center;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .metric-title {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #64748B;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    .metric-value {
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: #0F172A;
-        margin-top: 5px;
-    }
-    .metric-sub {
-        font-size: 0.8rem;
-        color: #10B981;
-        margin-top: 3px;
-    }
-    .insight-box {
-        background-color: #EFF6FF;
-        border-left: 4px solid #3B82F6;
-        padding: 14px 18px;
-        border-radius: 4px;
-        margin-top: 15px;
-        margin-bottom: 15px;
-    }
-    .recommendation-card {
-        background-color: #F0FDF4;
-        border: 1px solid #BBF7D0;
-        border-left: 5px solid #22C55E;
-        padding: 16px;
-        border-radius: 8px;
-        margin-bottom: 12px;
-    }
-    .upload-info {
-        background-color: #FEF3C7;
-        border-left: 4px solid #F59E0B;
-        padding: 10px 14px;
-        border-radius: 4px;
-        font-size: 0.85rem;
-        margin-bottom: 10px;
-    }
-</style>
-""", unsafe_allow_html=True)
-
 
 # ---------------------------------------------------------
-# 2. Data Loading & Preprocessing
+# 2. Data Loading, Preprocessing & Cached ML Models
 # ---------------------------------------------------------
-def preprocess_dataset(df):
-    """Membersihkan dan melakukan standardisasi kolom dataset transaksi."""
+def preprocess_dataset(df: pd.DataFrame) -> pd.DataFrame:
+    """Membersihkan dan menstandarisasi kolom dataset transaksi Marching Pose."""
     df_clean = df.copy()
-    
-    # 1. Penyeragaman nama kolom tanggal jika terbaca Unnamed: 1
-    if 'Unnamed: 1' in df_clean.columns:
-        df_clean = df_clean.rename(columns={'Unnamed: 1': 'Tanggal_Pesanan'})
-    elif '' in df_clean.columns:
-        df_clean = df_clean.rename(columns={'': 'Tanggal_Pesanan'})
-        
+
+    # 1. Standardisasi nama kolom tanggal
+    if "Tanggal" in df_clean.columns:
+        df_clean = df_clean.rename(columns={"Tanggal": "Tanggal_Pesanan"})
+    elif "Unnamed: 1" in df_clean.columns:
+        df_clean = df_clean.rename(columns={"Unnamed: 1": "Tanggal_Pesanan"})
+    elif "" in df_clean.columns:
+        df_clean = df_clean.rename(columns={"": "Tanggal_Pesanan"})
+
     # 2. Parsing Tanggal & Ekstraksi Fitur Waktu
-    if 'Tanggal_Pesanan' in df_clean.columns:
-        df_clean['Tanggal_Pesanan'] = pd.to_datetime(df_clean['Tanggal_Pesanan'], errors='coerce')
-        df_clean['Tahun'] = df_clean['Tanggal_Pesanan'].dt.year
-        df_clean['Bulan'] = df_clean['Tanggal_Pesanan'].dt.month
-        df_clean['Bulan_Tahun'] = df_clean['Tanggal_Pesanan'].dt.to_period('M').astype(str)
-        df_clean['Nama_Bulan'] = df_clean['Tanggal_Pesanan'].dt.strftime('%b')
-    
-    # 3. Strip whitespace string
-    str_cols = df_clean.select_dtypes(include='object').columns
+    if "Tanggal_Pesanan" in df_clean.columns:
+        df_clean["Tanggal_Pesanan"] = pd.to_datetime(df_clean["Tanggal_Pesanan"], errors="coerce")
+        df_clean["Tahun"] = df_clean["Tanggal_Pesanan"].dt.year
+        df_clean["Bulan"] = df_clean["Tanggal_Pesanan"].dt.month
+        df_clean["Bulan_Tahun"] = df_clean["Tanggal_Pesanan"].dt.to_period("M").astype(str)
+        df_clean["Nama_Bulan"] = df_clean["Tanggal_Pesanan"].dt.strftime("%b")
+
+    # 3. Strip whitespace pada seluruh kolom string/object
+    str_cols = df_clean.select_dtypes(include=["object", "string"]).columns
     for c in str_cols:
         df_clean[c] = df_clean[c].astype(str).str.strip()
-        
-    # 4. Standardisasi inkonsistensi teks kategori pelanggan
-    if 'Kategori_Pelanggan' in df_clean.columns:
-        df_clean['Kategori_Pelanggan'] = df_clean['Kategori_Pelanggan'].replace({
-            'Sekolah Kedinasan/ Taruna': 'Sekolah Kedinasan / Taruna',
-            'nan': 'Komunitas / Umum'
+
+    # 4. Standardisasi inkonsistensi kategori pelanggan
+    if "Kategori_Pelanggan" in df_clean.columns:
+        df_clean["Kategori_Pelanggan"] = df_clean["Kategori_Pelanggan"].replace({
+            "Sekolah Kedinasan/ Taruna": "Sekolah Kedinasan / Taruna",
+            "nan": "Umum / Komunitas"
         })
-        
-    # 5. Nilai default kolom penting jika belum ada
-    if 'Sumber_Data' not in df_clean.columns:
-        df_clean['Sumber_Data'] = 'Asli'
-    if 'Keterangan_Order' not in df_clean.columns:
-        df_clean['Keterangan_Order'] = 'Baru'
-    if 'Momen_Kebutuhan' not in df_clean.columns:
-        df_clean['Momen_Kebutuhan'] = 'Reguler'
-        
+
+    # 5. Kalkulasi ulang Total_Harga jika kosong (mis. hasil baca rumus Excel tanpa cached value)
+    if "Jumlah" in df_clean.columns and "Harga_Satuan" in df_clean.columns:
+        df_clean["Jumlah"] = pd.to_numeric(df_clean["Jumlah"], errors="coerce").fillna(0).astype("int64")
+        df_clean["Harga_Satuan"] = pd.to_numeric(df_clean["Harga_Satuan"], errors="coerce").fillna(0).astype("int64")
+        if "Total_Harga" not in df_clean.columns or df_clean["Total_Harga"].isna().any():
+            df_clean["Total_Harga"] = (df_clean["Jumlah"] * df_clean["Harga_Satuan"]).astype("int64")
+        else:
+            df_clean["Total_Harga"] = pd.to_numeric(df_clean["Total_Harga"], errors="coerce")
+            mask_na = df_clean["Total_Harga"].isna()
+            if mask_na.any():
+                df_clean.loc[mask_na, "Total_Harga"] = df_clean.loc[mask_na, "Jumlah"] * df_clean.loc[mask_na, "Harga_Satuan"]
+            df_clean["Total_Harga"] = df_clean["Total_Harga"].astype("int64")
+
+    # 6. Nilai default kolom pendukung jika belum tersedia
+    if "Sumber_Data" not in df_clean.columns:
+        df_clean["Sumber_Data"] = "Asli"
+    if "Keterangan_Order" not in df_clean.columns:
+        df_clean["Keterangan_Order"] = "Baru"
+    if "Momen_Kebutuhan" not in df_clean.columns:
+        df_clean["Momen_Kebutuhan"] = "Inventaris"
+
     return df_clean
 
+
 @st.cache_data
-def load_default_data():
+def load_default_data() -> pd.DataFrame:
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    file_path = os.path.join(current_dir, 'main_data.csv')
-    
-    if not os.path.exists(file_path):
-        file_path = 'dashboard/main_data.csv'
-        if not os.path.exists(file_path):
-            file_path = '../dashboard/main_data.csv'
-            
-    df = pd.read_csv(file_path)
-    return preprocess_dataset(df)
+    candidates = [
+        os.path.join(current_dir, "main_data.csv"),
+        "dashboard/main_data.csv",
+        "../dashboard/main_data.csv",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return preprocess_dataset(pd.read_csv(path))
+    raise FileNotFoundError("File dashboard/main_data.csv tidak ditemukan.")
+
+
+@st.cache_data
+def load_catatan_data() -> pd.DataFrame:
+    """Dokumentasi metodologi penyesuaian ekonomi makro (2015–2026) & batasan data simulasi."""
+    return pd.DataFrame([
+        ("Tujuan Dokumentasi", "Menjelaskan sumber, metodologi penyesuaian ekonomi makro Indonesia (2015–2026), dan keterbatasan dataset untuk Capstone Asah 2026."),
+        ("Komposisi Dataset", "\"Asli\" = 149 baris transaksi nyata UMKM (Jan 2025 – Jul 2026). \"Simulasi\" = 6.000 baris data sintetis (Jan 2015 – Nov 2026). Total = 6.149 baris. Filter kolom Sumber_Data untuk memisahkan keduanya."),
+        ("Asumsi 1: Harga & Inflasi RI (2015–2026)", "Harga satuan diskalakan mengikuti tren inflasi tahunan BPS RI, kurs USD/IDR (komponen logam/tiup impor), kenaikan PPN 11% (2022), serta stagnasi pandemi 2020–2021. Indeks relatif katalog 2026 (1.00): 2015 (0.725) hingga 2026 (1.000)."),
+        ("Asumsi 2: Dampak Pandemi COVID-19 (2020–2021)", "Pada 2020 volume pesanan simulasi anjlok ~75% (145 transaksi) dan pesanan paket lengkap sangat jarang (PSBB, sekolah daring, tanpa pawai/lomba). Pada 2021 (235 transaksi) sempat turun lagi saat PPKM Darurat Jul–Agt 2021 sebelum pulih bertahap di Q4 2021 dan melonjak 2022–2026."),
+        ("Asumsi 3: Musiman & Momen Kebutuhan", "Lonjakan pesanan terjadi pada Juni–Agustus (menjelang tahun ajaran baru & HUT RI 17 Agustus) serta 1–4 minggu sebelum Idul Fitri untuk momen Takbiran."),
+        ("Asumsi 4: Pelanggan & Lokasi Indonesia", "Nama sekolah (TK/SD/SMP/SMA/Kedinasan), instansi pemerintah, komunitas, toko musik, serta alamat menggunakan pola penamaan Indonesia nyata dari 7 wilayah geografis, dengan nomor HP disamarkan (XXXX)."),
+        ("Keterbatasan Data", "Baris berlabel 'Simulasi' tetap merupakan data sintetis untuk kebutuhan pemodelan & visualisasi jangka panjang (2015–2026) dan tidak boleh diklaim sebagai catatan pembukuan nyata UMKM."),
+    ], columns=["Item", "Keterangan"])
+
+
+@st.cache_resource
+def train_priority_model(df_tuple_key: int, df_train_ref: pd.DataFrame):
+    """Melatih model Random Forest Classifier untuk deteksi prioritas pesanan."""
+    df_m = df_train_ref.copy()
+    df_m["Is_High"] = ((df_m["Total_Harga"] >= 3_000_000) | (df_m["Jumlah"] >= 15)).astype(int)
+    feats = ["Kategori_Produk", "Kategori_Pelanggan", "Wilayah", "Momen_Kebutuhan"]
+    preprocessor = ColumnTransformer(
+        transformers=[("cat", OneHotEncoder(handle_unknown="ignore"), feats)]
+    )
+    pipe = Pipeline([
+        ("prep", preprocessor),
+        ("clf", RandomForestClassifier(n_estimators=100, max_depth=10, random_state=42)),
+    ])
+    pipe.fit(df_m[feats], df_m["Is_High"])
+    return pipe
+
+
+@st.cache_resource
+def train_demand_model(df_tuple_key: int, df_sim_ref: pd.DataFrame):
+    """Melatih model Ridge Regression peramalan unit bulanan berbasis pola 2015–2026."""
+    mo_agg = (
+        df_sim_ref.groupby(["Tahun", "Bulan", "Bulan_Tahun"])
+        .agg(Total_Unit=("Jumlah", "sum"))
+        .reset_index()
+        .sort_values(by=["Tahun", "Bulan"])
+        .reset_index(drop=True)
+    )
+    mo_agg["Is_Peak_Season"] = mo_agg["Bulan"].isin([6, 7, 8]).astype(int)
+    mo_agg["Is_Covid"] = mo_agg["Tahun"].isin([2020, 2021]).astype(int)
+    mo_agg["Bulan_Sin"] = np.sin(2 * np.pi * mo_agg["Bulan"] / 12)
+    mo_agg["Bulan_Cos"] = np.cos(2 * np.pi * mo_agg["Bulan"] / 12)
+    mo_agg["Trend_Index"] = np.arange(len(mo_agg))
+    mo_agg["Lag_1_Unit"] = mo_agg["Total_Unit"].shift(1)
+    mo_agg["Lag_2_Unit"] = mo_agg["Total_Unit"].shift(2)
+    mo_agg["Lag_12_Unit"] = mo_agg["Total_Unit"].shift(12)
+    mo_agg["Rolling_3M_Unit"] = mo_agg["Total_Unit"].shift(1).rolling(3).mean()
+
+    mo_clean = mo_agg.dropna().reset_index(drop=True)
+    reg_feats = [
+        "Bulan", "Is_Peak_Season", "Is_Covid", "Bulan_Sin", "Bulan_Cos",
+        "Trend_Index", "Lag_1_Unit", "Lag_2_Unit", "Lag_12_Unit", "Rolling_3M_Unit",
+    ]
+    ridge = Ridge(alpha=1.0)
+    ridge.fit(mo_clean[reg_feats], mo_clean["Total_Unit"])
+    return ridge, mo_clean
+
+
+def format_rupiah_short(val: float) -> str:
+    if val >= 1e9:
+        return f"Rp {val / 1e9:,.2f} M"
+    if val >= 1e6:
+        return f"Rp {val / 1e6:,.2f} Jt"
+    return f"Rp {val:,.0f}"
 
 
 # ---------------------------------------------------------
 # 3. Sidebar: Pembaruan Data & Filter Interaktif
 # ---------------------------------------------------------
 with st.sidebar:
-    st.image("https://cdn-icons-png.flaticon.com/512/3845/3845868.png", width=70)
-    st.title("Marching Pose")
-    st.caption("Sistem Analisis Penjualan & Pola Pesanan")
-    st.markdown("---")
-    
-    # Kriteria Rubrik: Menyediakan pembaruan data melalui unggahan file
-    st.subheader("📂 Sumber & Pembaruan Data")
+    st.title("🥁 Marching Pose")
+    st.caption("Analisis Penjualan, Pola Musiman & Dinamika Makroekonomi (2015–2026)")
+    st.divider()
+
+    st.subheader("Sumber & pembaruan data")
     uploaded_file = st.file_uploader(
-        "Unggah File Pembaruan (.csv / .xlsx):",
+        "Unggah file pembaruan (.csv / .xlsx)",
         type=["csv", "xlsx"],
-        help="Unggah berkas transaksi pesanan terbaru untuk menyegarkan seluruh metrik dan grafik secara dinamis."
+        key="data_uploader",
+        help="Mendukung file CSV atau workbook Excel (sheet Data_Mentah_Pesanan) untuk memperbarui seluruh metrik secara instan."
     )
-    
+
     if uploaded_file is not None:
         try:
-            if uploaded_file.name.endswith('.csv'):
+            if uploaded_file.name.lower().endswith(".csv"):
                 uploaded_raw = pd.read_csv(uploaded_file)
             else:
-                uploaded_raw = pd.read_excel(uploaded_file)
+                xl = pd.ExcelFile(uploaded_file)
+                target_sheet = "Data_Mentah_Pesanan" if "Data_Mentah_Pesanan" in xl.sheet_names else xl.sheet_names[0]
+                uploaded_raw = pd.read_excel(xl, sheet_name=target_sheet)
             df_source = preprocess_dataset(uploaded_raw)
-            st.success(f"✅ Data diperbarui: {uploaded_file.name} ({len(df_source):,} baris)")
+            st.success(f"Data diperbarui: {uploaded_file.name} ({len(df_source):,} baris)")
         except Exception as err:
-            st.error(f"⚠️ Gagal memproses file: {err}. Memuat data default.")
+            st.error(f"Gagal memproses file: {err}. Memuat data default.")
             df_source = load_default_data()
     else:
         df_source = load_default_data()
-        st.info("ℹ️ Menggunakan dataset operasional default.")
-        
-    # Toggle Lingkup Analisis (Data Riil vs Semua Data)
-    has_asli = 'Sumber_Data' in df_source.columns and 'Asli' in df_source['Sumber_Data'].values
-    if has_asli:
+        st.info(f"Dataset default aktif ({len(df_source):,} baris).")
+
+    # Pilihan lingkup data (etika pemisahan Asli vs Simulasi)
+    counts_src = df_source["Sumber_Data"].value_counts().to_dict()
+    n_asli = counts_src.get("Asli", 0)
+    n_sim = counts_src.get("Simulasi", 0)
+
+    scope_options = []
+    if n_asli > 0:
+        scope_options.append(f"Data Riil Operasional ({n_asli:,} Transaksi)")
+    if n_sim > 0:
+        scope_options.append(f"Data Simulasi Makro 2015–2026 ({n_sim:,} Transaksi)")
+    if n_asli > 0 and n_sim > 0:
+        scope_options.append(f"Seluruh Data Gabungan ({len(df_source):,} Transaksi)")
+
+    if len(scope_options) > 1:
         data_scope = st.radio(
-            "Lingkup Analisis Data:",
-            options=[
-                "Data Riil Operasional (149 Transaksi)",
-                "Seluruh Data (Termasuk Simulasi)"
-            ],
+            "Lingkup analisis data",
+            options=scope_options,
             index=0,
-            help="Sesuai etika Capstone Playbook: Data riil operasional adalah fokus utama analisis UMKM Marching Pose."
+            key="data_scope_radio",
+            help="Sesuai etika Capstone Asah 2026: Data riil operasional (Asli) adalah fokus utama kondisi aktual UMKM; Data Simulasi hanya untuk skenario jangka panjang & pemodelan."
         )
-        if data_scope == "Data Riil Operasional (149 Transaksi)":
-            df_active = df_source[df_source['Sumber_Data'] == 'Asli'].copy()
+        if data_scope.startswith("Data Riil"):
+            df_active = df_source[df_source["Sumber_Data"] == "Asli"].copy()
+            active_mode = "Asli"
+        elif data_scope.startswith("Data Simulasi"):
+            df_active = df_source[df_source["Sumber_Data"] == "Simulasi"].copy()
+            active_mode = "Simulasi"
         else:
             df_active = df_source.copy()
+            active_mode = "Gabungan"
     else:
         df_active = df_source.copy()
-        
-    st.markdown("---")
-    st.subheader("🔍 Filter Analisis")
-    
-    # Filter Tahun
-    available_years = sorted(df_active['Tahun'].dropna().astype(int).unique().tolist())
-    selected_years = st.multiselect(
-        "Pilih Tahun Analisis:",
-        options=available_years,
-        default=available_years
-    )
-    
-    # Kategori Produk Filter
-    available_categories = sorted(df_active['Kategori_Produk'].dropna().unique().tolist())
-    selected_categories = st.multiselect(
-        "Kategori Produk:",
-        options=available_categories,
-        default=available_categories
-    )
-    
-    # Wilayah Filter
-    available_regions = sorted(df_active['Wilayah'].dropna().unique().tolist())
-    selected_regions = st.multiselect(
-        "Wilayah Pengiriman:",
-        options=available_regions,
-        default=available_regions
-    )
-    
-    # Kategori Pelanggan Filter
-    available_cust_types = sorted(df_active['Kategori_Pelanggan'].dropna().unique().tolist())
-    selected_cust_types = st.multiselect(
-        "Segmen Pelanggan:",
-        options=available_cust_types,
-        default=available_cust_types
-    )
-    
-    st.markdown("---")
-    st.markdown("""
-    **Tim Capstone A26-CS056**
-    - Mitra: UMKM Marching Pose
-    - Role: Data Science Specialist
-    - Program: Asah 2026 led by Dicoding supported by GoTo
-    """)
+        active_mode = "Asli" if n_asli > 0 else "Simulasi"
 
-# Filter Data Logic
+    st.divider()
+    st.subheader("Filter analisis")
+
+    available_years = sorted(df_active["Tahun"].dropna().astype(int).unique().tolist())
+    selected_years = st.multiselect(
+        "Tahun analisis",
+        options=available_years,
+        default=available_years,
+        key="filter_years"
+    )
+
+    available_categories = sorted(df_active["Kategori_Produk"].dropna().unique().tolist())
+    selected_categories = st.multiselect(
+        "Kategori produk",
+        options=available_categories,
+        default=available_categories,
+        key="filter_categories"
+    )
+
+    available_regions = sorted(df_active["Wilayah"].dropna().unique().tolist())
+    selected_regions = st.multiselect(
+        "Wilayah pengiriman",
+        options=available_regions,
+        default=available_regions,
+        key="filter_regions"
+    )
+
+    available_cust_types = sorted(df_active["Kategori_Pelanggan"].dropna().unique().tolist())
+    selected_cust_types = st.multiselect(
+        "Segmen pelanggan",
+        options=available_cust_types,
+        default=available_cust_types,
+        key="filter_cust_types"
+    )
+
+    st.divider()
+    st.markdown(
+        "**Tim Capstone A26-CS056**\n"
+        "- Mitra: UMKM Marching Pose (D.I. Yogyakarta)\n"
+        "- Role: Data Science Specialist\n"
+        "- Program: Asah 2026 led by Dicoding supported by GoTo"
+    )
+
+# Filter Logic
 filtered_df = df_active[
-    (df_active['Tahun'].isin(selected_years)) &
-    (df_active['Kategori_Produk'].isin(selected_categories)) &
-    (df_active['Wilayah'].isin(selected_regions)) &
-    (df_active['Kategori_Pelanggan'].isin(selected_cust_types))
+    (df_active["Tahun"].isin(selected_years))
+    & (df_active["Kategori_Produk"].isin(selected_categories))
+    & (df_active["Wilayah"].isin(selected_regions))
+    & (df_active["Kategori_Pelanggan"].isin(selected_cust_types))
 ]
 
 if filtered_df.empty:
-    st.warning("⚠️ Tidak ada data yang sesuai dengan kombinasi filter yang dipilih. Silakan sesuaikan kembali kriteria filter di sidebar.")
+    st.warning(
+        "Tidak ada data yang sesuai dengan kombinasi filter yang dipilih. "
+        "Silakan sesuaikan kembali kriteria filter di sidebar."
+    )
     st.stop()
 
 
 # ---------------------------------------------------------
-# 4. Main Page Header & KPI Cards
+# 4. Header & KPI Row (Native st.metric cards)
 # ---------------------------------------------------------
-st.markdown('<div class="main-header">🥁 Dashboard Analisis Penjualan & Pola Pesanan</div>', unsafe_allow_html=True)
-year_range_str = f"{min(selected_years)} - {max(selected_years)}" if len(selected_years) > 1 else f"{selected_years[0]}"
-st.markdown(f'<div class="sub-header">UMKM Marching Pose &bull; Total Data Dianalisis: <b>{len(filtered_df):,} Transaksi</b> (Periode {year_range_str})</div>', unsafe_allow_html=True)
+st.title("🥁 Dashboard Analisis Penjualan & Pola Pesanan UMKM Marching Pose")
 
-# Metrics Calculation
-total_omzet = filtered_df['Total_Harga'].sum()
-total_transaksi = filtered_df['ID_Pesanan'].count()
-total_unit = filtered_df['Jumlah'].sum()
+min_dt = filtered_df["Tanggal_Pesanan"].min().strftime("%d %b %Y")
+max_dt = filtered_df["Tanggal_Pesanan"].max().strftime("%d %b %Y")
+st.caption(
+    f"Mode Data: **{active_mode}** • **{len(filtered_df):,} transaksi** • Rentang: **{min_dt} s/d {max_dt}**"
+)
+
+if active_mode != "Asli":
+    st.warning(
+        "Anda sedang melihat data yang mencakup baris **Simulasi (sintetis 2015–2026)**. "
+        "Sesuai dokumentasi `Catatan_Data` & etika Capstone Asah 2026, baris simulasi digunakan untuk "
+        "visualisasi tren makroekonomi & pemodelan jangka panjang dan **tidak boleh diklaim sebagai catatan pembukuan nyata UMKM**.",
+        title="Pemberitahuan Transparansi Data Simulasi"
+    )
+
+# KPI Calculations
+total_omzet = int(filtered_df["Total_Harga"].sum())
+total_transaksi = int(filtered_df["ID_Pesanan"].count())
+total_unit = int(filtered_df["Jumlah"].sum())
 aov = total_omzet / total_transaksi if total_transaksi > 0 else 0
+repeat_trx_count = int((filtered_df["Keterangan_Order"] == "Repeat Order").sum())
+repeat_trx_rate = (repeat_trx_count / total_transaksi * 100) if total_transaksi > 0 else 0
+unique_cust = int(filtered_df["Nama_Pelanggan"].nunique())
+repeat_cust = int((filtered_df.groupby("Nama_Pelanggan")["ID_Pesanan"].count() > 1).sum())
+repeat_cust_rate = (repeat_cust / unique_cust * 100) if unique_cust > 0 else 0
 
-# Repeat order count from filtered data
-unique_cust_count = filtered_df['Nama_Pelanggan'].nunique()
-repeat_trx_count = (filtered_df['Keterangan_Order'] == 'Repeat Order').sum()
-repeat_rate = (repeat_trx_count / total_transaksi * 100) if total_transaksi > 0 else 0
-
-col1, col2, col3, col4, col5 = st.columns(5)
-
-with col1:
-    omzet_str = f"Rp {total_omzet/1e9:,.2f} M" if total_omzet >= 1e9 else f"Rp {total_omzet/1e6:,.1f} Jt"
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-title">Total Omzet</div>
-        <div class="metric-value">{omzet_str}</div>
-        <div class="metric-sub">Rp {total_omzet:,.0f}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col2:
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-title">Total Pesanan</div>
-        <div class="metric-value">{total_transaksi:,}</div>
-        <div class="metric-sub">Transaksi Terdata</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col3:
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-title">Unit Terjual</div>
-        <div class="metric-value">{total_unit:,}</div>
-        <div class="metric-sub">Pcs Perlengkapan</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col4:
-    aov_str = f"Rp {aov/1e6:,.2f} Jt" if aov >= 1e6 else f"Rp {aov:,.0f}"
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-title">Rata-rata Order (AOV)</div>
-        <div class="metric-value">{aov_str}</div>
-        <div class="metric-sub">per Transaksi</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with col5:
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-title">Repeat Order Rate</div>
-        <div class="metric-value">{repeat_rate:.1f}%</div>
-        <div class="metric-sub">{repeat_trx_count:,} Pesanan Berulang</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-st.markdown("<br>", unsafe_allow_html=True)
+kpi_cols = st.columns(5)
+with kpi_cols[0]:
+    st.metric(
+        "Total omzet",
+        format_rupiah_short(total_omzet),
+        delta=f"Rp {total_omzet:,.0f}",
+        delta_color="off",
+        border=True
+    )
+with kpi_cols[1]:
+    st.metric(
+        "Total pesanan",
+        f"{total_transaksi:,}",
+        delta=f"{unique_cust:,} pelanggan unik",
+        delta_color="off",
+        border=True
+    )
+with kpi_cols[2]:
+    st.metric(
+        "Unit terjual",
+        f"{total_unit:,} pcs",
+        delta=f"Rata-rata {total_unit / total_transaksi:,.1f} pcs/order",
+        delta_color="off",
+        border=True
+    )
+with kpi_cols[3]:
+    st.metric(
+        "Rata-rata order (AOV)",
+        format_rupiah_short(aov),
+        delta="per transaksi",
+        delta_color="off",
+        border=True
+    )
+with kpi_cols[4]:
+    st.metric(
+        "Repeat order rate",
+        f"{repeat_trx_rate:.1f}%",
+        delta=f"{repeat_cust}/{unique_cust} klien ({repeat_cust_rate:.1f}%) >1x",
+        delta_color="off",
+        border=True
+    )
 
 
 # ---------------------------------------------------------
-# 5. Interactive Tabs
+# 5. Six Interactive Tabs Aligned with 4 SMART Questions + RFM + ML
 # ---------------------------------------------------------
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "📦 Portofolio & Performa Produk",
-    "📈 Tren Waktu & Pola Musiman",
-    "👥 Segmen Pelanggan & Wilayah",
-    "🎯 RFM Analysis & Rekomendasi",
-    "🤖 Fitur Prediksi AI (Machine Learning)"
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "📦 PB1: Portofolio Produk",
+    "📈 PB2: Tren & Musiman",
+    "👥 PB3: Segmen & 7 Wilayah",
+    "🌍 PB4: Makro, COVID-19 & Inflasi",
+    "🎯 RFM & Rekomendasi",
+    "🤖 Prediksi AI (ML)"
 ])
 
+
 # =========================================================
-# TAB 1: PERFORMA PRODUK (Menjawab Pertanyaan Bisnis 1)
+# TAB 1: PORTOFOLIO PRODUK (PB1)
 # =========================================================
 with tab1:
-    st.subheader("Analisis Portofolio Produk & Kontribusi Pendapatan")
-    st.caption("Menjawab Pertanyaan Bisnis 1: Menentukan kategori produk dan item spesifik dengan kontribusi omzet terbesar dan volume fisik tertinggi.")
-    
-    col_t1_a, col_t1_b = st.columns(2)
-    
-    cat_summary = filtered_df.groupby('Kategori_Produk').agg(
-        Total_Omzet=('Total_Harga', 'sum'),
-        Total_Unit=('Jumlah', 'sum'),
-        Frekuensi=('ID_Pesanan', 'count')
-    ).reset_index().sort_values(by='Total_Omzet', ascending=True)
-    
+    st.subheader("PB1: Portofolio produk & kontribusi pendapatan")
+    st.caption(
+        "Menjawab Pertanyaan Bisnis 1: Kategori produk dan item spesifik penyumbang omzet terbesar serta volume fisik tertinggi."
+    )
+
+    cat_summary = (
+        filtered_df.groupby("Kategori_Produk")
+        .agg(
+            Total_Omzet=("Total_Harga", "sum"),
+            Total_Unit=("Jumlah", "sum"),
+            Frekuensi=("ID_Pesanan", "count"),
+            AOV=("Total_Harga", "mean"),
+        )
+        .reset_index()
+        .sort_values(by="Total_Omzet", ascending=True)
+    )
+
     use_juta = total_omzet < 1e9
     if use_juta:
-        cat_summary['Omzet_Disp'] = cat_summary['Total_Omzet'] / 1e6
+        cat_summary["Omzet_Disp"] = cat_summary["Total_Omzet"] / 1e6
         rev_unit_title = "Total Omzet (Juta Rupiah)"
-        rev_template = 'Rp %{x:,.1f} Jt'
+        rev_template = "Rp %{x:,.1f} Jt"
     else:
-        cat_summary['Omzet_Disp'] = cat_summary['Total_Omzet'] / 1e9
+        cat_summary["Omzet_Disp"] = cat_summary["Total_Omzet"] / 1e9
         rev_unit_title = "Total Omzet (Miliar Rupiah)"
-        rev_template = 'Rp %{x:,.2f} M'
-    
+        rev_template = "Rp %{x:,.2f} M"
+
+    col_t1_a, col_t1_b = st.columns(2)
     with col_t1_a:
         fig_cat_rev = px.bar(
             cat_summary,
-            x='Omzet_Disp',
-            y='Kategori_Produk',
-            orientation='h',
-            title="<b>Kontribusi Omzet per Kategori Produk</b>",
-            text='Omzet_Disp',
-            color='Omzet_Disp',
-            color_continuous_scale='Blues'
+            x="Omzet_Disp",
+            y="Kategori_Produk",
+            orientation="h",
+            title="Kontribusi Omzet per Kategori Produk",
+            text="Omzet_Disp",
+            color="Omzet_Disp",
+            color_continuous_scale="Blues",
         )
-        fig_cat_rev.update_traces(
-            texttemplate=rev_template,
-            textposition='outside'
-        )
+        fig_cat_rev.update_traces(texttemplate=rev_template, textposition="outside")
         fig_cat_rev.update_layout(
             xaxis_title=rev_unit_title,
             yaxis_title="",
             height=420,
-            coloraxis_showscale=False
+            coloraxis_showscale=False,
         )
-        st.plotly_chart(fig_cat_rev, use_container_width=True)
-        
+        st.plotly_chart(fig_cat_rev, width="stretch", alt="Kontribusi omzet per kategori produk")
+
     with col_t1_b:
-        cat_summary_qty = cat_summary.sort_values(by='Total_Unit', ascending=True)
+        cat_summary_qty = cat_summary.sort_values(by="Total_Unit", ascending=True)
         fig_cat_qty = px.bar(
             cat_summary_qty,
-            x='Total_Unit',
-            y='Kategori_Produk',
-            orientation='h',
-            title="<b>Total Volume Unit Terjual per Kategori</b>",
-            text='Total_Unit',
-            color='Total_Unit',
-            color_continuous_scale='Greens'
+            x="Total_Unit",
+            y="Kategori_Produk",
+            orientation="h",
+            title="Total Volume Unit Terjual per Kategori",
+            text="Total_Unit",
+            color="Total_Unit",
+            color_continuous_scale="Greens",
         )
-        fig_cat_qty.update_traces(
-            texttemplate='%{x:,} pcs',
-            textposition='outside'
-        )
+        fig_cat_qty.update_traces(texttemplate="%{x:,} pcs", textposition="outside")
         fig_cat_qty.update_layout(
             xaxis_title="Volume Penjualan (Pcs)",
             yaxis_title="",
             height=420,
-            coloraxis_showscale=False
+            coloraxis_showscale=False,
         )
-        st.plotly_chart(fig_cat_qty, use_container_width=True)
-        
-    # Top 10 Item Table
-    st.markdown("#### 🏆 Top 10 Item Produk Terlaris Berdasarkan Omzet")
-    top_items = filtered_df.groupby(['Kategori_Produk', 'Item_Pesanan']).agg(
-        Total_Omzet=('Total_Harga', 'sum'),
-        Total_Unit=('Jumlah', 'sum'),
-        Frekuensi_Pesanan=('ID_Pesanan', 'count'),
-        Rata_Rata_Harga=('Harga_Satuan', 'mean')
-    ).reset_index().sort_values(by='Total_Omzet', ascending=False).head(10)
-    
-    top_items['Total_Omzet_Format'] = top_items['Total_Omzet'].apply(lambda x: f"Rp {x:,.0f}")
-    top_items['Rata_Harga_Format'] = top_items['Rata_Rata_Harga'].apply(lambda x: f"Rp {x:,.0f}")
-    
+        st.plotly_chart(fig_cat_qty, width="stretch", alt="Volume unit terjual per kategori produk")
+
+    st.markdown("#### Top 10 item produk terlaris berdasarkan omzet")
+    top_items = (
+        filtered_df.groupby(["Kategori_Produk", "Item_Pesanan"])
+        .agg(
+            Total_Omzet=("Total_Harga", "sum"),
+            Total_Unit=("Jumlah", "sum"),
+            Frekuensi_Pesanan=("ID_Pesanan", "count"),
+            Rata_Rata_Harga=("Harga_Satuan", "mean"),
+        )
+        .reset_index()
+        .sort_values(by="Total_Omzet", ascending=False)
+        .head(10)
+    )
+    top_items["Total_Omzet_Format"] = top_items["Total_Omzet"].apply(lambda x: f"Rp {x:,.0f}")
+    top_items["Rata_Harga_Format"] = top_items["Rata_Rata_Harga"].apply(lambda x: f"Rp {x:,.0f}")
+
     st.dataframe(
-        top_items[['Kategori_Produk', 'Item_Pesanan', 'Total_Omzet_Format', 'Total_Unit', 'Frekuensi_Pesanan', 'Rata_Harga_Format']],
+        top_items[["Kategori_Produk", "Item_Pesanan", "Total_Omzet_Format", "Total_Unit", "Frekuensi_Pesanan", "Rata_Harga_Format"]],
         column_config={
             "Kategori_Produk": "Kategori",
             "Item_Pesanan": "Nama Item Produk",
             "Total_Omzet_Format": "Total Omzet",
             "Total_Unit": "Unit Terjual (Pcs)",
             "Frekuensi_Pesanan": "Jumlah Order",
-            "Rata_Harga_Format": "Harga Rata-rata"
+            "Rata_Harga_Format": "Harga Rata-rata",
         },
-        use_container_width=True,
-        hide_index=True
+        width="stretch",
+        hide_index=True,
+        alt="Tabel 10 item produk terlaris berdasarkan total omzet",
     )
-    
-    st.markdown("""
-    <div class="insight-box">
-        <b>💡 Insight Strategis Pertanyaan 1:</b>
-        <ul>
-            <li><b>Kategori Penggerak Utama Pendapatan:</b> <b>Kostum & Atribut Tim</b> mendominasi pendapatan Marching Pose (menyumbang <b>47,21% omzet</b> pada data riil operasional), disusul oleh <b>Alat Musik Drumband / Marching Band</b> dan <b>Paket Pengadaan Lengkap</b>.</li>
-            <li><b>Volume Fisik Tertinggi:</b> Kostum drumband mencatatkan kuantitas pesanan tertinggi (<b>790 pcs</b>) karena pesanan dilakukan secara rombongan skala unit/pleton (TK, SD, SMP, SMA, dan Instansi Kedinasan).</li>
-            <li><b>Aksesori & Consumables:</b> Sparepart, stik drum, dan aksesoris memiliki frekuensi repeat order tinggi yang sangat ideal ditempatkan sebagai rekomendasi otomatis (<i>cross-selling add-on</i>) pada platform digital.</li>
-        </ul>
-    </div>
-    """, unsafe_allow_html=True)
+
+    top_cat = cat_summary.iloc[-1]
+    top_cat_pct = top_cat["Total_Omzet"] / total_omzet * 100
+    top_qty_cat = cat_summary_qty.iloc[-1]
+    top_qty_pct = top_qty_cat["Total_Unit"] / total_unit * 100
+    top_item_row = top_items.iloc[0]
+
+    st.info(
+        f"- **Kategori Penggerak Utama Omzet:** **{top_cat['Kategori_Produk']}** menyumbang **{format_rupiah_short(top_cat['Total_Omzet'])} ({top_cat_pct:.2f}% omzet)**.\n"
+        f"- **Volume Fisik Tertinggi:** **{top_qty_cat['Kategori_Produk']}** menyerap **{int(top_qty_cat['Total_Unit']):,} pcs ({top_qty_pct:.2f}% total unit)**.\n"
+        f"- **Item Terlaris:** **{top_item_row['Item_Pesanan']}** ({top_item_row['Total_Omzet_Format']}, {int(top_item_row['Total_Unit']):,} pcs dari {int(top_item_row['Frekuensi_Pesanan']):,} order).",
+        title="Insight Dinamis PB1 (Sesuai Filter Aktif)"
+    )
 
 
 # =========================================================
-# TAB 2: TREN MUSIMAN (Menjawab Pertanyaan Bisnis 2)
+# TAB 2: TREN WAKTU & POLA MUSIMAN (PB2)
 # =========================================================
 with tab2:
-    st.subheader("Tren Penjualan Tahunan, Bulanan & Identifikasi Peak Season")
-    st.caption("Menjawab Pertanyaan Bisnis 2: Memantau lintasan pertumbuhan bisnis tahunan dan mendeteksi siklus musiman bulanan guna penjadwalan kapasitas produksi konveksi.")
-    
-    col_t2_yr, col_t2_mo = st.columns(2)
-    
-    # 1. Yearly Trend
-    with col_t2_yr:
-        yearly_df = filtered_df.groupby('Tahun').agg(
-            Total_Omzet=('Total_Harga', 'sum'),
-            Total_Pesanan=('ID_Pesanan', 'count')
-        ).reset_index().sort_values(by='Tahun')
-        
+    st.subheader("PB2: Tren penjualan, pola musiman (peak season) & momen kebutuhan")
+    st.caption(
+        "Menjawab Pertanyaan Bisnis 2: Memetakan fluktuasi bulanan, siklus musiman Juni–Agustus (Tahun Ajaran Baru & HUT RI), serta kontribusi momen kebutuhan."
+    )
+
+    col_t2_a, col_t2_b = st.columns(2)
+
+    with col_t2_a:
+        if len(selected_years) <= 2:
+            trend_df = (
+                filtered_df.groupby("Bulan_Tahun")
+                .agg(Total_Omzet=("Total_Harga", "sum"), Total_Pesanan=("ID_Pesanan", "count"))
+                .reset_index()
+                .sort_values(by="Bulan_Tahun")
+            )
+            x_col, x_label, chart_title = "Bulan_Tahun", "Bulan – Tahun", "Tren Omzet Bulanan"
+        else:
+            trend_df = (
+                filtered_df.groupby("Tahun")
+                .agg(Total_Omzet=("Total_Harga", "sum"), Total_Pesanan=("ID_Pesanan", "count"))
+                .reset_index()
+                .sort_values(by="Tahun")
+            )
+            trend_df["Tahun"] = trend_df["Tahun"].astype(str)
+            x_col, x_label, chart_title = "Tahun", "Tahun", "Tren Omzet Tahunan"
+
         if total_omzet < 1e9:
-            yearly_df['Omzet_Disp'] = yearly_df['Total_Omzet'] / 1e6
+            trend_df["Omzet_Disp"] = trend_df["Total_Omzet"] / 1e6
             y_title = "Omzet (Juta Rupiah)"
         else:
-            yearly_df['Omzet_Disp'] = yearly_df['Total_Omzet'] / 1e9
+            trend_df["Omzet_Disp"] = trend_df["Total_Omzet"] / 1e9
             y_title = "Omzet (Miliar Rupiah)"
-            
-        fig_yr = px.line(
-            yearly_df,
-            x='Tahun',
-            y='Omzet_Disp',
-            markers=True,
-            title="<b>Tren Pertumbuhan Omzet Tahunan</b>"
+
+        fig_tr = px.line(trend_df, x=x_col, y="Omzet_Disp", markers=True, title=chart_title)
+        fig_tr.update_traces(line=dict(color="#1E40AF", width=3), marker=dict(size=8))
+        fig_tr.update_layout(xaxis_title=x_label, yaxis_title=y_title, height=390)
+        st.plotly_chart(fig_tr, width="stretch", alt="Tren omzet berdasarkan periode waktu")
+
+    with col_t2_b:
+        mo_df = (
+            filtered_df.groupby("Bulan")
+            .agg(Total_Omzet=("Total_Harga", "sum"), Total_Pesanan=("ID_Pesanan", "count"))
+            .reset_index()
+            .sort_values(by="Bulan")
         )
-        fig_yr.update_traces(line=dict(color='#1E40AF', width=3), marker=dict(size=8))
-        fig_yr.update_layout(xaxis_title="Tahun", yaxis_title=y_title, height=380)
-        st.plotly_chart(fig_yr, use_container_width=True)
-        
-    # 2. Monthly Seasonality
-    with col_t2_mo:
-        mo_df = filtered_df.groupby('Bulan').agg(
-            Total_Omzet=('Total_Harga', 'sum'),
-            Total_Pesanan=('ID_Pesanan', 'count')
-        ).reset_index().sort_values(by='Bulan')
-        
-        mo_df['Nama_Bulan'] = pd.to_datetime(mo_df['Bulan'], format='%m').dt.strftime('%b')
-        
+        mo_df["Nama_Bulan"] = pd.to_datetime(mo_df["Bulan"], format="%m").dt.strftime("%b")
         if total_omzet < 1e9:
-            mo_df['Omzet_Disp'] = mo_df['Total_Omzet'] / 1e6
+            mo_df["Omzet_Disp"] = mo_df["Total_Omzet"] / 1e6
             mo_y_title = "Akumulasi Omzet (Juta Rp)"
-            mo_tmpl = 'Rp %{y:,.1f} Jt'
+            mo_tmpl = "Rp %{y:,.1f} Jt"
         else:
-            mo_df['Omzet_Disp'] = mo_df['Total_Omzet'] / 1e9
+            mo_df["Omzet_Disp"] = mo_df["Total_Omzet"] / 1e9
             mo_y_title = "Akumulasi Omzet (Miliar Rp)"
-            mo_tmpl = 'Rp %{y:,.2f} M'
-            
-        # Highlight peak months: August (8), December (12), April (4)
-        mo_df['Warna'] = mo_df['Bulan'].apply(lambda x: '#EF4444' if x in [8, 12, 4] else '#3B82F6')
-        
+            mo_tmpl = "Rp %{y:,.2f} M"
+
+        # Highlight Juni–Agustus (Peak Season Catatan_Data) + Desember (Tutup Anggaran)
+        mo_df["Warna"] = mo_df["Bulan"].apply(lambda m: "#DC2626" if m in [6, 7, 8] else ("#F59E0B" if m in [4, 12] else "#3B82F6"))
         fig_mo = px.bar(
             mo_df,
-            x='Nama_Bulan',
-            y='Omzet_Disp',
-            title="<b>Pola Musiman Akumulasi Bulanan (Highlight Peak Seasons)</b>",
-            text='Omzet_Disp',
-            color='Warna',
-            color_discrete_map='identity'
+            x="Nama_Bulan",
+            y="Omzet_Disp",
+            title="Akumulasi Bulanan (Merah: Jun–Agt HUT RI/TA Baru | Oranye: Apr & Des)",
+            text="Omzet_Disp",
+            color="Warna",
+            color_discrete_map="identity",
         )
-        fig_mo.update_traces(texttemplate=mo_tmpl, textposition='outside')
-        fig_mo.update_layout(xaxis_title="Bulan Kalender", yaxis_title=mo_y_title, height=380, showlegend=False)
-        st.plotly_chart(fig_mo, use_container_width=True)
-        
-    # Momen Kebutuhan Pie Chart
+        fig_mo.update_traces(texttemplate=mo_tmpl, textposition="outside")
+        fig_mo.update_layout(xaxis_title="Bulan Kalender", yaxis_title=mo_y_title, height=390, showlegend=False)
+        st.plotly_chart(fig_mo, width="stretch", alt="Akumulasi omzet per bulan kalender")
+
     col_t2_c, col_t2_d = st.columns(2)
     with col_t2_c:
-        momen_df = filtered_df.groupby('Momen_Kebutuhan').agg(
-            Total_Omzet=('Total_Harga', 'sum'),
-            Total_Pesanan=('ID_Pesanan', 'count')
-        ).reset_index().sort_values(by='Total_Omzet', ascending=False)
-        
+        momen_df = (
+            filtered_df.groupby("Momen_Kebutuhan")
+            .agg(Total_Omzet=("Total_Harga", "sum"), Total_Pesanan=("ID_Pesanan", "count"))
+            .reset_index()
+            .sort_values(by="Total_Omzet", ascending=False)
+        )
         fig_momen = px.pie(
             momen_df,
-            names='Momen_Kebutuhan',
-            values='Total_Omzet',
-            title="<b>Proporsi Omzet Berdasarkan Momen Kebutuhan</b>",
+            names="Momen_Kebutuhan",
+            values="Total_Omzet",
+            title="Proporsi Omzet Berdasarkan Momen Kebutuhan",
             hole=0.45,
-            color_discrete_sequence=px.colors.qualitative.Pastel
+            color_discrete_sequence=px.colors.qualitative.Pastel,
         )
-        fig_momen.update_layout(height=350)
-        st.plotly_chart(fig_momen, use_container_width=True)
-        
+        fig_momen.update_layout(height=360)
+        st.plotly_chart(fig_momen, width="stretch", alt="Proporsi omzet berdasarkan momen kebutuhan")
+
     with col_t2_d:
-        st.markdown("#### 📋 Evaluasi Siklus Musiman (*Seasonality*)")
-        st.write("- **Puncak 1 (Agustus - Pawai HUT RI):** Lonjakan pesanan terbesar dipicu karnaval kemerdekaan sekolah dan instansi.")
-        st.write("- **Puncak 2 (Desember - Tutup Anggaran):** Peningkatan belanja barang pengadaan dari dinas pemerintah dan instansi formal.")
-        st.write("- **Puncak 3 (Maret - April):** Persiapan kejuaraan/lomba drumband daerah dan tahun ajaran baru.")
-        st.write("- **Low Season (Januari & Juni):** Periode ideal untuk perawatan mesin konveksi, restock bahan baku, dan negosiasi vendor.")
-        
-    st.markdown("""
-    <div class="insight-box">
-        <b>💡 Insight Strategis Pertanyaan 2:</b>
-        <ul>
-            <li><b>Kapasitas Produksi Terencana:</b> Mengingat puncak pesanan terkonsentrasi pada bulan <b>Agustus</b> dan <b>Desember</b>, mitra Marching Pose wajib mengamankan stok kain drill, aksesoris shako, dan drum head 1-2 bulan sebelumnya (Juni dan Oktober).</li>
-            <li><b>Lead Time Management:</b> Sistem web perlu menerapkan kuota pesanan pre-order otomatis saat mendekati kapasitas maksimal 50-60 pesanan per bulan di musim puncak.</li>
-        </ul>
-    </div>
-    """, unsafe_allow_html=True)
+        top_momen = momen_df.iloc[0]
+        top_momen_pct = top_momen["Total_Omzet"] / total_omzet * 100
+        peak_mo_row = mo_df.sort_values("Total_Omzet", ascending=False).iloc[0]
+        st.markdown("#### Evaluasi siklus musiman & kesiapan produksi")
+        st.markdown(
+            f"- **Bulan Omzet Tertinggi (Filter Aktif):** **{peak_mo_row['Nama_Bulan']}** "
+            f"({format_rupiah_short(peak_mo_row['Total_Omzet'])}, {int(peak_mo_row['Total_Pesanan']):,} pesanan).\n"
+            f"- **Momen Kebutuhan Dominan:** **{top_momen['Momen_Kebutuhan']}** "
+            f"({format_rupiah_short(top_momen['Total_Omzet'])} / **{top_momen_pct:.1f}% omzet**).\n"
+            "- **Gelombang Musiman Jangka Panjang (Catatan_Data):** Pada skenario historis 2015–2026, lonjakan pesanan terkonsentrasi pada **Juni–Agustus** (35,97% pesanan, puncak Agustus) menjelang Tahun Ajaran Baru & HUT RI 17 Agustus, serta 1–4 minggu pra-Idul Fitri (**Takbiran**).\n"
+            "- **Jadwal Early Sourcing:** Amankan kain drill, shako, dan sparepart instrumen sejak **April–Mei** (menyambut Juni–Agustus) dan **Oktober** (menyambut penutupan anggaran Desember)."
+        )
 
 
 # =========================================================
-# TAB 3: SEGMEN PELANGGAN & WILAYAH (Menjawab Pertanyaan Bisnis 3)
+# TAB 3: SEGMEN PELANGGAN & 7 WILAYAH (PB3)
 # =========================================================
 with tab3:
-    st.subheader("Profil Segmen Pelanggan, Jangkauan Wilayah & Repeat Order")
-    st.caption("Menjawab Pertanyaan Bisnis 3: Menganalisis daya beli segmen pelanggan, persebaran pengiriman antarpulau, dan tingkat retensi pesanan berulang.")
-    
-    col_t3_a, col_t3_b = st.columns(2)
-    
-    with col_t3_a:
-        seg_summary = filtered_df.groupby('Kategori_Pelanggan').agg(
-            Total_Omzet=('Total_Harga', 'sum'),
-            Total_Pesanan=('ID_Pesanan', 'count'),
-            AOV=('Total_Harga', 'mean')
-        ).reset_index().sort_values(by='Total_Omzet', ascending=False)
-        
-        fig_seg = px.pie(
-            seg_summary,
-            names='Kategori_Pelanggan',
-            values='Total_Omzet',
-            title="<b>Pangsa Omzet per Segmen Pelanggan</b>",
-            hole=0.4,
-            color_discrete_sequence=px.colors.qualitative.Set2
+    st.subheader("PB3: Profil segmen pelanggan, jangkauan 7 wilayah & repeat order")
+    st.caption(
+        "Menjawab Pertanyaan Bisnis 3: Membedah daya beli rata-rata (AOV), persebaran pasar 7 wilayah Indonesia (DIY vs Luar DIY), dan loyalitas pelanggan."
+    )
+
+    seg_summary = (
+        filtered_df.groupby("Kategori_Pelanggan")
+        .agg(
+            Total_Omzet=("Total_Harga", "sum"),
+            Total_Pesanan=("ID_Pesanan", "count"),
+            AOV=("Total_Harga", "mean"),
         )
-        fig_seg.update_layout(height=380)
-        st.plotly_chart(fig_seg, use_container_width=True)
-        
+        .reset_index()
+        .sort_values(by="Total_Omzet", ascending=False)
+    )
+
+    wil_summary = (
+        filtered_df.groupby("Wilayah")
+        .agg(Total_Omzet=("Total_Harga", "sum"), Total_Pesanan=("ID_Pesanan", "count"))
+        .reset_index()
+        .sort_values(by="Total_Omzet", ascending=True)
+    )
+
+    col_t3_a, col_t3_b = st.columns(2)
+    with col_t3_a:
+        seg_aov_plot = seg_summary.sort_values(by="AOV", ascending=True)
+        seg_aov_plot["AOV_Jt"] = seg_aov_plot["AOV"] / 1e6
+        fig_aov = px.bar(
+            seg_aov_plot,
+            x="AOV_Jt",
+            y="Kategori_Pelanggan",
+            orientation="h",
+            title="Rata-rata Nilai Pesanan (AOV) per Segmen Pelanggan",
+            text="AOV_Jt",
+            color="AOV_Jt",
+            color_continuous_scale="Purples",
+        )
+        fig_aov.update_traces(texttemplate="Rp %{x:,.2f} Jt", textposition="outside")
+        fig_aov.update_layout(xaxis_title="AOV (Juta Rupiah)", yaxis_title="", height=400, coloraxis_showscale=False)
+        st.plotly_chart(fig_aov, width="stretch", alt="Rata-rata nilai pesanan AOV per segmen pelanggan")
+
     with col_t3_b:
-        wil_summary = filtered_df.groupby('Wilayah').agg(
-            Total_Omzet=('Total_Harga', 'sum'),
-            Total_Pesanan=('ID_Pesanan', 'count')
-        ).reset_index().sort_values(by='Total_Omzet', ascending=True)
-        
         if total_omzet < 1e9:
-            wil_summary['Omzet_Disp'] = wil_summary['Total_Omzet'] / 1e6
-            w_title = "Omzet (Juta Rupiah)"
-            w_tmpl = 'Rp %{x:,.1f} Jt'
+            wil_summary["Omzet_Disp"] = wil_summary["Total_Omzet"] / 1e6
+            w_title, w_tmpl = "Omzet (Juta Rupiah)", "Rp %{x:,.1f} Jt"
         else:
-            wil_summary['Omzet_Disp'] = wil_summary['Total_Omzet'] / 1e9
-            w_title = "Omzet (Miliar Rupiah)"
-            w_tmpl = 'Rp %{x:,.2f} M'
-            
+            wil_summary["Omzet_Disp"] = wil_summary["Total_Omzet"] / 1e9
+            w_title, w_tmpl = "Omzet (Miliar Rupiah)", "Rp %{x:,.2f} M"
+
         fig_wil = px.bar(
             wil_summary,
-            x='Omzet_Disp',
-            y='Wilayah',
-            orientation='h',
-            title="<b>Sebaran Omzet Berdasarkan Wilayah Pengiriman</b>",
-            text='Omzet_Disp',
-            color='Omzet_Disp',
-            color_continuous_scale='Purples'
+            x="Omzet_Disp",
+            y="Wilayah",
+            orientation="h",
+            title="Sebaran Omzet pada 7 Wilayah Geografis Indonesia",
+            text="Omzet_Disp",
+            color="Omzet_Disp",
+            color_continuous_scale="Teal",
         )
-        fig_wil.update_traces(texttemplate=w_tmpl, textposition='outside')
-        fig_wil.update_layout(xaxis_title=w_title, yaxis_title="", height=380, coloraxis_showscale=False)
-        st.plotly_chart(fig_wil, use_container_width=True)
-        
-    st.markdown("""
-    <div class="insight-box">
-        <b>💡 Insight Strategis Pertanyaan 3:</b>
-        <ul>
-            <li><b>Daya Beli Segmen Institusi:</b> <b>Instansi Pemerintah / Dinas</b> dan <b>Sekolah Kedinasan / Taruna</b> memiliki nilai rata-rata belanja (<i>Average Order Value</i>) tertinggi (<b>> Rp 5 Juta per pesanan</b>), menjadikannya segmen prioritas B2B.</li>
-            <li><b>Pasar Dominan di Luar DIY (78,5% Omzet):</b> Mayoritas pemesan berasal dari <b>Sumatera (28,5%)</b>, <b>Kalimantan (20,2%)</b>, <b>Sulawesi (15,4%)</b>, dan <b>Jawa Non-DIY (14,4%)</b>. Hanya <b>21,5%</b> berasal dari D.I. Yogyakarta. Hal ini menegaskan pentingnya fitur estimasi ongkos kirim kargo antarpulau transparan pada aplikasi web.</li>
-        </ul>
-    </div>
-    """, unsafe_allow_html=True)
+        fig_wil.update_traces(texttemplate=w_tmpl, textposition="outside")
+        fig_wil.update_layout(xaxis_title=w_title, yaxis_title="", height=400, coloraxis_showscale=False)
+        st.plotly_chart(fig_wil, width="stretch", alt="Sebaran omzet berdasarkan wilayah pengiriman Indonesia")
+
+    omzet_diy = wil_summary.loc[wil_summary["Wilayah"] == "D.I. Yogyakarta", "Total_Omzet"].sum()
+    pct_diy = (omzet_diy / total_omzet * 100) if total_omzet > 0 else 0
+    pct_luar_diy = 100 - pct_diy
+    top_aov_seg = seg_summary.sort_values("AOV", ascending=False).iloc[0]
+    top_rev_seg = seg_summary.iloc[0]
+
+    st.info(
+        f"- **Segmen AOV Tertinggi:** **{top_aov_seg['Kategori_Pelanggan']}** dengan AOV **{format_rupiah_short(top_aov_seg['AOV'])}/pesanan**.\n"
+        f"- **Segmen Omzet Terbesar:** **{top_rev_seg['Kategori_Pelanggan']}** (**{format_rupiah_short(top_rev_seg['Total_Omzet'])}** dari {int(top_rev_seg['Total_Pesanan']):,} order).\n"
+        f"- **Dominasi Pasar Luar DIY:** **{pct_luar_diy:.2f}% omzet** berasal dari luar D.I. Yogyakarta (DIY: {pct_diy:.2f}%), menegaskan urgensi transparansi ongkir kargo antarpulau di platform web.\n"
+        f"- **Loyalitas Pelanggan:** **{repeat_cust:,} dari {unique_cust:,} pelanggan unik ({repeat_cust_rate:.1f}%)** bertransaksi lebih dari sekali; **{repeat_trx_count:,} transaksi ({repeat_trx_rate:.1f}%)** berstatus *Repeat Order*.",
+        title="Insight Dinamis PB3 (Sesuai Filter Aktif)"
+    )
 
 
 # =========================================================
-# TAB 4: RFM ANALYSIS & REKOMENDASI ACTION ITEM
+# TAB 4: DINAMIKA MAKROEKONOMI, COVID-19 & INFLASI (PB4)
 # =========================================================
 with tab4:
-    st.subheader("Segmentasi Pelanggan RFM (Recency, Frequency, Monetary) & Action Items")
-    st.caption("Mengkategorikan pelanggan ke dalam klaster strategis guna personalisasi layanan CRM dan otomatisasi penawaran repeat order.")
-    
-    # Perhitungan RFM
-    snapshot_date = filtered_df['Tanggal_Pesanan'].max()
-    
-    rfm = filtered_df.groupby('Nama_Pelanggan').agg(
-        Recency=('Tanggal_Pesanan', lambda x: (snapshot_date - x.max()).days),
-        Frequency=('ID_Pesanan', 'count'),
-        Monetary=('Total_Harga', 'sum'),
-        Kategori=('Kategori_Pelanggan', 'first'),
-        Wilayah=('Wilayah', 'first')
-    ).reset_index()
-    
+    st.subheader("PB4: Dinamika makroekonomi RI, dampak COVID-19 (2020–2021) & indeks inflasi (2015–2026)")
+    st.caption(
+        "Menjawab Pertanyaan Bisnis 4 menggunakan subset Data Simulasi berkalibrasi ekonomi makro RI (6.000 baris, Jan 2015 – Nov 2026). "
+        "Data ini adalah skenario sintetis untuk pemodelan jangka panjang dan bukan catatan pembukuan aktual UMKM."
+    )
+
+    df_sim_all = df_source[df_source["Sumber_Data"] == "Simulasi"].copy()
+    if df_sim_all.empty:
+        st.info("Dataset aktif tidak memuat baris berlabel 'Simulasi' untuk analisis makroekonomi 2015–2026.")
+    else:
+        yr_sim = (
+            df_sim_all.groupby("Tahun")
+            .agg(
+                Jumlah_Pesanan=("ID_Pesanan", "count"),
+                Total_Unit=("Jumlah", "sum"),
+                Total_Omzet=("Total_Harga", "sum"),
+                Paket_Lengkap=("Kategori_Produk", lambda s: (s == "Paket Produk").sum()),
+            )
+            .reset_index()
+            .sort_values("Tahun")
+        )
+        yr_sim["Omzet_Jt"] = yr_sim["Total_Omzet"] / 1e6
+        yr_sim["Periode"] = yr_sim["Tahun"].apply(
+            lambda y: "Pandemi COVID-19 (2020–2021)" if y in [2020, 2021] else "Pra / Pasca Pandemi"
+        )
+
+        col_m4_a, col_m4_b = st.columns(2)
+        with col_m4_a:
+            fig_covid = px.bar(
+                yr_sim,
+                x=yr_sim["Tahun"].astype(str),
+                y="Omzet_Jt",
+                color="Periode",
+                text="Jumlah_Pesanan",
+                title="Omzet (Juta Rp) & Volume Pesanan Tahunan 2015–2026 (Simulasi)",
+                color_discrete_map={
+                    "Pandemi COVID-19 (2020–2021)": "#DC2626",
+                    "Pra / Pasca Pandemi": "#2563EB",
+                },
+            )
+            fig_covid.update_traces(texttemplate="%{text} trx", textposition="outside")
+            fig_covid.update_layout(
+                xaxis_title="Tahun (*2026: Jan–Nov)",
+                yaxis_title="Total Omzet Simulasi (Juta Rp)",
+                height=400,
+                legend_title="",
+            )
+            st.plotly_chart(fig_covid, width="stretch", alt="Omzet tahunan simulasi 2015 sampai 2026 dengan sorotan COVID-19")
+
+        with col_m4_b:
+            item_counts = df_sim_all["Item_Pesanan"].value_counts()
+            top_bench_items = item_counts[item_counts >= 100].index.tolist()
+            default_idx = top_bench_items.index("Drum Head") if "Drum Head" in top_bench_items else 0
+            selected_item = st.selectbox(
+                "Pilih item benchmark indeks inflasi harga (2015–2026)",
+                options=top_bench_items,
+                index=default_idx,
+                key="inflation_item_select",
+            )
+            price_yr = (
+                df_sim_all[df_sim_all["Item_Pesanan"] == selected_item]
+                .groupby("Tahun")
+                .agg(Rata_Harga=("Harga_Satuan", "mean"), Median_Harga=("Harga_Satuan", "median"))
+                .reset_index()
+            )
+            fig_inf = px.line(
+                price_yr,
+                x="Tahun",
+                y="Rata_Harga",
+                markers=True,
+                title=f"Eskalasi Harga Satuan '{selected_item}' (Inflasi RI & PPN 11%)",
+            )
+            fig_inf.add_vrect(x0=2019.6, x1=2021.4, fillcolor="#FEE2E2", opacity=0.5, line_width=0, annotation_text="COVID-19")
+            fig_inf.add_vline(x=2022, line_dash="dash", line_color="#D97706", annotation_text="PPN 11%")
+            fig_inf.update_traces(line=dict(color="#059669", width=3), marker=dict(size=8))
+            fig_inf.update_layout(xaxis_title="Tahun", yaxis_title="Rata-rata Harga Satuan (Rp)", height=340)
+            st.plotly_chart(fig_inf, width="stretch", alt="Tren eskalasi harga satuan produk 2015 sampai 2026")
+
+        # Highlight metrics COVID-19 & Inflation
+        trx_19 = int(yr_sim.loc[yr_sim["Tahun"] == 2019, "Jumlah_Pesanan"].values[0]) if 2019 in yr_sim["Tahun"].values else 0
+        trx_20 = int(yr_sim.loc[yr_sim["Tahun"] == 2020, "Jumlah_Pesanan"].values[0]) if 2020 in yr_sim["Tahun"].values else 0
+        pkt_20 = int(yr_sim.loc[yr_sim["Tahun"] == 2020, "Paket_Lengkap"].values[0]) if 2020 in yr_sim["Tahun"].values else 0
+        p_first = price_yr["Rata_Harga"].iloc[0]
+        p_last = price_yr["Rata_Harga"].iloc[-1]
+        pct_inf = (p_last - p_first) / p_first * 100 if p_first > 0 else 0
+
+        st.info(
+            f"- **Dampak Pandemi COVID-19 (2020 vs 2019):** Volume pesanan anjlok **{(trx_20 - trx_19) / trx_19 * 100:.1f}%** "
+            f"({trx_19} → {trx_20} pesanan) dengan **{pkt_20} pesanan Paket Produk lengkap**; pemulihan bertahap dimulai Q4 2021 pasca PPKM Darurat hingga mencapai puncak 760 pesanan (Rp 78,22 Jt, di bawah batas Rp 80 Jt/tahun) pada 2025.\n"
+            f"- **Eskalasi Harga '{selected_item}' (2015–2026):** Meningkat **+{pct_inf:.1f}%** (Rp {p_first:,.0f} → Rp {p_last:,.0f}), mencerminkan inflasi BPS RI, kurs komponen impor, dan kenaikan PPN 11% (2022).",
+            title="Insight Dinamika Makroekonomi PB4 (Skenario Simulasi)"
+        )
+
+        df_catatan = load_catatan_data()
+        if df_catatan is not None:
+            with st.expander("Lihat dokumentasi metodologi & batasan dataset (Catatan_Data)"):
+                st.dataframe(df_catatan, width="stretch", hide_index=True, alt="Dokumentasi Catatan_Data metodologi dan batasan dataset")
+
+
+# =========================================================
+# TAB 5: RFM ANALYSIS & REKOMENDASI
+# =========================================================
+with tab5:
+    st.subheader("Segmentasi pelanggan RFM (Recency, Frequency, Monetary) & action items")
+    st.caption("Mengkategorikan pelanggan ke dalam klaster strategis untuk prioritas CRM dan automasi penawaran repeat order.")
+
+    snapshot_date = filtered_df["Tanggal_Pesanan"].max()
+    rfm = (
+        filtered_df.groupby("Nama_Pelanggan")
+        .agg(
+            Recency=("Tanggal_Pesanan", lambda x: (snapshot_date - x.max()).days),
+            Frequency=("ID_Pesanan", "count"),
+            Monetary=("Total_Harga", "sum"),
+            Kategori=("Kategori_Pelanggan", "first"),
+            Wilayah=("Wilayah", "first"),
+        )
+        .reset_index()
+    )
+
     is_small_data = len(filtered_df) <= 500
     whale_limit = 15_000_000 if is_small_data else 100_000_000
     freq_limit = 3 if is_small_data else 15
     rec_limit = 120 if is_small_data else 180
-    
+
     def get_rfm_segment(row):
-        if row['Monetary'] >= whale_limit:
-            return f'⭐ Champion Whale Client (>= Rp {whale_limit/1e6:,.0f} Jt)'
-        elif row['Frequency'] >= freq_limit:
-            return f'🔁 Loyal Repeat Customer (>= {freq_limit} Orders)'
-        elif row['Recency'] <= rec_limit:
-            return '🟢 Active Recent Customer'
-        else:
-            return '⚪ Occasional Customer'
-            
-    rfm['Segment'] = rfm.apply(get_rfm_segment, axis=1)
-    
-    col_t4_a, col_t4_b = st.columns([1, 1])
-    
-    with col_t4_a:
-        st.markdown("#### Segmentasi Pelanggan Berdasarkan RFM")
-        seg_count = rfm['Segment'].value_counts().reset_index()
-        seg_count.columns = ['Segmen', 'Jumlah_Pelanggan']
-        
+        if row["Monetary"] >= whale_limit:
+            return f"⭐ Top Whale Client (>= Rp {whale_limit / 1e6:,.0f} Jt)"
+        if row["Frequency"] >= freq_limit:
+            return f"🔁 Loyal Repeat Customer (>= {freq_limit} Orders)"
+        if row["Recency"] <= rec_limit:
+            return f"🟢 Active Recent Customer (<= {rec_limit} Hari)"
+        return "⚪ Occasional Customer"
+
+    rfm["Segment"] = rfm.apply(get_rfm_segment, axis=1)
+
+    col_t5_a, col_t5_b = st.columns(2)
+    with col_t5_a:
+        seg_count = rfm["Segment"].value_counts().reset_index()
+        seg_count.columns = ["Segmen", "Jumlah_Pelanggan"]
         fig_rfm_seg = px.pie(
             seg_count,
-            names='Segmen',
-            values='Jumlah_Pelanggan',
-            title="<b>Proporsi Kategori Pelanggan RFM</b>",
+            names="Segmen",
+            values="Jumlah_Pelanggan",
+            title="Proporsi Segmen Pelanggan RFM",
             hole=0.4,
-            color_discrete_sequence=px.colors.qualitative.Bold
+            color_discrete_sequence=px.colors.qualitative.Bold,
         )
-        fig_rfm_seg.update_layout(height=350)
-        st.plotly_chart(fig_rfm_seg, use_container_width=True)
-        
-    with col_t4_b:
-        st.markdown("#### 🏆 Top 5 Klien Berdasarkan Total Akumulasi Pembelian")
-        top_monetary = rfm.sort_values(by='Monetary', ascending=False).head(5)
-        top_monetary_display = top_monetary.copy()
-        top_monetary_display['Monetary_Format'] = top_monetary_display['Monetary'].apply(lambda x: f"Rp {x:,.0f}")
-        top_monetary_display['Recency_Format'] = top_monetary_display['Recency'].apply(lambda x: f"{x} hari lalu")
-        
+        fig_rfm_seg.update_layout(height=360)
+        st.plotly_chart(fig_rfm_seg, width="stretch", alt="Proporsi segmen pelanggan berdasarkan analisis RFM")
+
+    with col_t5_b:
+        st.markdown("#### Top 5 klien berdasarkan total akumulasi pembelian")
+        top_monetary = rfm.sort_values(by="Monetary", ascending=False).head(5).copy()
+        top_monetary["Monetary_Format"] = top_monetary["Monetary"].apply(lambda x: f"Rp {x:,.0f}")
+        top_monetary["Recency_Format"] = top_monetary["Recency"].apply(lambda x: f"{x} hari lalu")
         st.dataframe(
-            top_monetary_display[['Nama_Pelanggan', 'Kategori', 'Wilayah', 'Monetary_Format', 'Frequency', 'Recency_Format']],
+            top_monetary[["Nama_Pelanggan", "Kategori", "Wilayah", "Monetary_Format", "Frequency", "Recency_Format"]],
             column_config={
                 "Nama_Pelanggan": "Nama Klien / Instansi",
                 "Kategori": "Kategori",
                 "Wilayah": "Wilayah",
                 "Monetary_Format": "Total Belanja",
                 "Frequency": "Frekuensi",
-                "Recency_Format": "Transaksi Terakhir"
+                "Recency_Format": "Transaksi Terakhir",
             },
-            use_container_width=True,
-            hide_index=True
+            width="stretch",
+            hide_index=True,
+            alt="Tabel 5 klien terbesar berdasarkan total akumulasi pembelian",
         )
-        
-    st.markdown("---")
-    st.markdown("### 🚀 Rekomendasi Action Item untuk UMKM Marching Pose")
-    
-    col_rec1, col_rec2 = st.columns(2)
-    
-    with col_rec1:
-        st.markdown("""
-        <div class="recommendation-card">
-            <h4>1. Penataan Etalase Katalog Digital MVP</h4>
-            <p>Tempatkan <b>Kostum & Seragam Drumband</b> serta <b>Paket Alat Lengkap</b> di bagian paling atas (<i>Hero Section</i> dan <i>Featured Products</i>) pada website MVP. Sediakan fitur unduh katalog PDF terpusat agar calon pembeli instansi dan sekolah tidak perlu bolak-balik bertanya via WhatsApp.</p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        st.markdown("""
-        <div class="recommendation-card">
-            <h4>2. Penjadwalan Kapasitas Konveksi Pra-Musim</h4>
-            <p>Mengingat lonjakan pesanan terjadi pada <b>Agustus (HUT RI)</b> dan <b>Desember (Akhir Tahun)</b>, owner Marching Pose harus mulai mengamankan stok kain drill, aksesoris shako, dan drum head 1–2 bulan sebelumnya (yaitu pada <b>Juni</b> dan <b>Oktober</b>) untuk mencegah <i>bottleneck</i> antrean produksi.</p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-    with col_rec2:
-        st.markdown("""
-        <div class="recommendation-card">
-            <h4>3. Automasi WhatsApp untuk CRM Repeat Order</h4>
-            <p>Dengan tingkat repeat order >90%, sistem web MVP harus memanfaatkan database relasional untuk memicu generator format pesan WhatsApp otomatis. Sistem dapat menyiapkan pesan penawaran servis berkala atau peremajaan seragam bagi sekolah dan dinas secara berkala.</p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        st.markdown("""
-        <div class="recommendation-card">
-            <h4>4. Estimasi Logistik & Pengiriman Antar-Pulau</h4>
-            <p>Karena <b>78,5% pendapatan</b> datang dari luar D.I. Yogyakarta (Sumatera, Kalimantan, Sulawesi, Jawa Non-DIY), formulir pemesanan web perlu menyertakan perkiraan bobot paket dan opsi ekspedisi kargo (misal: JNE Trucking, Indah Logistik) agar pelanggan luar daerah mendapatkan transparansi total biaya.</p>
-        </div>
-        """, unsafe_allow_html=True)
 
+    st.divider()
+    st.markdown("### Rekomendasi action item untuk UMKM Marching Pose")
 
-# =========================================================
-# TAB 5: FITUR PREDIKSI AI (Machine Learning Integration)
-# =========================================================
-with tab5:
-    st.subheader("🤖 Fitur Prediksi Machine Learning untuk Operasional & Produksi")
-    st.caption("Mengintegrasikan model klasifikasi prioritas dan peramalan kebutuhan produksi untuk mendukung fitur aplikasi web MVP.")
-    
-    col_m1, col_m2 = st.columns(2)
-    
-    with col_m1:
-        st.markdown("#### 🎯 1. Klasifikasi Prioritas Pesanan (*Priority Detector*)")
-        st.write("Memprediksi apakah pesanan baru masuk membutuhkan antrean prioritas penjahitan cepat dan alokasi kain partai besar (*Wholesale Order*).")
-        
-        with st.form("form_priority_predict"):
-            in_cat = st.selectbox("Kategori Produk:", options=sorted(df_active['Kategori_Produk'].unique().tolist()))
-            in_cust = st.selectbox("Kategori Pelanggan:", options=sorted(df_active['Kategori_Pelanggan'].unique().tolist()))
-            in_wil = st.selectbox("Wilayah Tujuan:", options=sorted(df_active['Wilayah'].unique().tolist()))
-            in_momen = st.selectbox("Momen Kebutuhan:", options=sorted(df_active['Momen_Kebutuhan'].unique().tolist()))
-            btn_predict = st.form_submit_button("Jalankan Prediksi Prioritas 🚀")
-            
-        if btn_predict:
-            from sklearn.preprocessing import OneHotEncoder
-            from sklearn.compose import ColumnTransformer
-            from sklearn.pipeline import Pipeline
-            from sklearn.linear_model import LogisticRegression
-            
-            df_m = df_source.copy()
-            df_m['Is_High'] = ((df_m['Total_Harga'] >= 3000000) | (df_m['Jumlah'] >= 15)).astype(int)
-            feats = ['Kategori_Produk', 'Kategori_Pelanggan', 'Wilayah', 'Momen_Kebutuhan']
-            
-            preprocessor = ColumnTransformer(
-                transformers=[('cat', OneHotEncoder(handle_unknown='ignore'), feats)]
+    rec_c1, rec_c2 = st.columns(2)
+    with rec_c1:
+        with st.container(border=True):
+            st.markdown("#### 1. Penataan etalase katalog digital MVP")
+            st.write(
+                "Tempatkan **Kostum & Atribut Tim (51,27% omzet riil)**, **Paket Produk Lengkap (29,41%)**, dan "
+                "**Terompet Drumband (7,47%)** di *Hero Section* website MVP lengkap dengan unduh katalog PDF, "
+                "serta rekomendasi *cross-selling* otomatis untuk *Drum Head* dan *Stik*."
             )
-            pipe = Pipeline([
-                ('prep', preprocessor),
-                ('clf', LogisticRegression(max_iter=1000, random_state=42))
-            ])
-            pipe.fit(df_m[feats], df_m['Is_High'])
-            
+        with st.container(border=True):
+            st.markdown("#### 2. Early sourcing & kuota kapasitas pra-musim")
+            st.write(
+                "Amankan stok kain drill, aksesoris shako, dan komponen logam 1–2 bulan sebelum musim puncak: "
+                "mulai **April–Mei** untuk menghadapi gelombang **Juni–Agustus** (Tahun Ajaran Baru & HUT RI) "
+                "serta **Oktober** untuk mengantisipasi serapan anggaran dinas bulan **Desember**."
+            )
+
+    with rec_c2:
+        with st.container(border=True):
+            st.markdown("#### 3. Automasi WhatsApp CRM & aktivasi repeat order")
+            st.write(
+                "Dari 96 pelanggan unik pada data riil, 46,88% telah bertransaksi >1 kali dan 19,46% transaksi berlabel "
+                "*Repeat Order*. Prioritaskan 5 *Top Whale Client* instansi pemerintah dan aktifkan pengingat WhatsApp "
+                "berkala untuk servis alat/peremajaan seragam bagi pelanggan satu kali beli."
+            )
+        with st.container(border=True):
+            st.markdown("#### 4. Transparansi logistik antarpulau & review harga tahunan")
+            st.write(
+                "Karena **65,59% omzet riil** berasal dari luar D.I. Yogyakarta, sediakan kalkulator estimasi berat & "
+                "kargo (JNE Trucking / Indah Logistik) pada form web. Lakukan peninjauan harga katalog tahunan mengikuti "
+                "inflasi bahan baku dan siapkan layanan servis/sparepart sebagai penyangga saat *low season*."
+            )
+
+
+# =========================================================
+# TAB 6: FITUR PREDIKSI AI (MACHINE LEARNING)
+# =========================================================
+with tab6:
+    st.subheader("🤖 Fitur prediksi Machine Learning untuk operasional & produksi")
+    st.caption(
+        "Mengintegrasikan model klasifikasi prioritas pesanan (Random Forest, akurasi 99,67%, F1 0,94) dan peramalan "
+        "permintaan unit bulanan (Ridge Regression MAE 19,9 pcs / R² = 0,61; Random Forest R² = 0,70)."
+    )
+
+    col_m1, col_m2 = st.columns(2)
+
+    with col_m1:
+        st.markdown("#### 1. Klasifikasi prioritas pesanan (*Priority Detector*)")
+        st.write(
+            "Memprediksi apakah pesanan baru tergolong **Prioritas Tinggi / Partai Besar** "
+            "(Total >= Rp 3 Juta atau Jumlah >= 15 pcs) agar bengkel konveksi dapat mengatur antrean sejak dini."
+        )
+        with st.form("form_priority_predict"):
+            in_cat = st.selectbox(
+                "Kategori produk",
+                options=sorted(df_source["Kategori_Produk"].dropna().unique().tolist()),
+                key="ml_in_cat",
+            )
+            in_cust = st.selectbox(
+                "Kategori pelanggan",
+                options=sorted(df_source["Kategori_Pelanggan"].dropna().unique().tolist()),
+                key="ml_in_cust",
+            )
+            in_wil = st.selectbox(
+                "Wilayah tujuan",
+                options=sorted(df_source["Wilayah"].dropna().unique().tolist()),
+                key="ml_in_wil",
+            )
+            in_momen = st.selectbox(
+                "Momen kebutuhan",
+                options=sorted(df_source["Momen_Kebutuhan"].dropna().unique().tolist()),
+                key="ml_in_momen",
+            )
+            btn_predict = st.form_submit_button("Jalankan prediksi prioritas", width="stretch", key="btn_predict_prio")
+
+        if btn_predict:
+            pipe = train_priority_model(len(df_source), df_source)
             sample_in = pd.DataFrame([{
-                'Kategori_Produk': in_cat,
-                'Kategori_Pelanggan': in_cust,
-                'Wilayah': in_wil,
-                'Momen_Kebutuhan': in_momen
+                "Kategori_Produk": in_cat,
+                "Kategori_Pelanggan": in_cust,
+                "Wilayah": in_wil,
+                "Momen_Kebutuhan": in_momen,
             }])
-            pred_res = pipe.predict(sample_in)[0]
-            pred_prob = pipe.predict_proba(sample_in)[0][1]
-            
+            pred_res = int(pipe.predict(sample_in)[0])
+            pred_prob = float(pipe.predict_proba(sample_in)[0][1])
+
             if pred_res == 1:
-                st.success(f"⭐ **STATUS: PESANAN PRIORITAS TINGGI**\n\n- **Tingkat Keyakinan (Confidence):** {pred_prob*100:.1f}%\n- **Rekomendasi Aksi:** Alokasikan stok kain drill dan jadwalkan penjahitan prioritas di awal antrean workshop konveksi.")
+                st.success(
+                    f"- **Tingkat Keyakinan (Confidence):** {pred_prob * 100:.1f}%\n"
+                    "- **Rekomendasi Aksi:** Alokasikan stok kain drill & komponen instrumen serta jadwalkan pengerjaan prioritas di awal antrean konveksi.",
+                    title="STATUS: PESANAN PRIORITAS TINGGI (Wholesale / Partai Besar)"
+                )
             else:
-                st.info(f"⚪ **STATUS: PESANAN STANDAR**\n\n- **Tingkat Keyakinan (Confidence):** {(1-pred_prob)*100:.1f}%\n- **Rekomendasi Aksi:** Masukkan ke antrean pengerjaan reguler sistem.")
-                
+                st.info(
+                    f"- **Tingkat Keyakinan (Confidence):** {(1 - pred_prob) * 100:.1f}%\n"
+                    "- **Rekomendasi Aksi:** Masukkan pesanan ke antrean pengerjaan reguler standar.",
+                    title="STATUS: PESANAN STANDAR"
+                )
+
     with col_m2:
-        st.markdown("#### 📈 2. Peramalan Kebutuhan Permintaan (*Demand Forecast*)")
-        st.write("Estimasi kebutuhan kuantitas unit produk yang harus dipersiapkan konveksi pada bulan kalender mendatang.")
-        
+        st.markdown("#### 2. Peramalan kebutuhan unit bulanan (*Demand Forecast*)")
+        st.write(
+            "Estimasi kebutuhan kuantitas unit produk bulanan berdasarkan pola musiman **Juni–Agustus**, "
+            "tren pascapandemi 2015–2026, dan lag tahunan (`Lag_12_Unit`)."
+        )
         with st.form("form_demand_forecast"):
             in_bulan = st.selectbox(
-                "Pilih Bulan Proyeksi:",
+                "Pilih bulan proyeksi",
                 options=list(range(1, 13)),
-                format_func=lambda x: pd.to_datetime(str(x), format='%m').strftime('%B'),
-                index=7  # Default Agustus
+                format_func=lambda x: pd.to_datetime(str(x), format="%m").strftime("%B"),
+                index=7,  # Default Agustus
+                key="ml_in_bulan",
             )
-            in_peak = 1 if in_bulan in [4, 8, 12] else 0
-            st.write(f"Status Musim: {'🔥 **Peak Season (Musim Ramai)**' if in_peak else '🌿 Reguler / Low Season'}")
-            btn_forecast = st.form_submit_button("Hitung Estimasi Permintaan 📊")
-            
+            in_peak = 1 if in_bulan in [6, 7, 8] else 0
+            st.caption(
+                "Status musim (Catatan_Data): "
+                + ("🔥 **Peak Season (Juni–Agustus: TA Baru & HUT RI)**" if in_peak else "🌿 Reguler / Non-Peak")
+            )
+            btn_forecast = st.form_submit_button("Hitung estimasi permintaan", width="stretch", key="btn_forecast_demand")
+
         if btn_forecast:
-            from sklearn.linear_model import Ridge
-            mo_agg = df_source.groupby(['Tahun', 'Bulan']).agg(
-                Total_Unit=('Jumlah', 'sum')
-            ).reset_index().sort_values(by=['Tahun', 'Bulan']).reset_index(drop=True)
-            
-            mo_agg['Is_Peak'] = mo_agg['Bulan'].isin([4, 8, 12]).astype(int)
-            mo_agg['Sin_M'] = np.sin(2 * np.pi * mo_agg['Bulan'] / 12)
-            mo_agg['Cos_M'] = np.cos(2 * np.pi * mo_agg['Bulan'] / 12)
-            mo_agg['Trend'] = np.arange(len(mo_agg))
-            mo_agg['Lag1'] = mo_agg['Total_Unit'].shift(1)
-            mo_agg_clean = mo_agg.dropna().reset_index(drop=True)
-            
-            reg_feats = ['Bulan', 'Is_Peak', 'Sin_M', 'Cos_M', 'Trend', 'Lag1']
-            ridge = Ridge(alpha=1.0)
-            ridge.fit(mo_agg_clean[reg_feats], mo_agg_clean['Total_Unit'])
-            
-            last_trend = mo_agg_clean['Trend'].iloc[-1] + 1
-            last_unit = mo_agg_clean['Total_Unit'].iloc[-1]
-            pred_unit = ridge.predict(pd.DataFrame([{
-                'Bulan': in_bulan,
-                'Is_Peak': in_peak,
-                'Sin_M': np.sin(2 * np.pi * in_bulan / 12),
-                'Cos_M': np.cos(2 * np.pi * in_bulan / 12),
-                'Trend': last_trend,
-                'Lag1': last_unit
-            }]))[0]
-            pred_unit = max(int(pred_unit), 50)
-            
-            nama_bln = pd.to_datetime(str(in_bulan), format='%m').strftime('%B')
+            df_sim_model = df_source[df_source["Sumber_Data"] == "Simulasi"].copy()
+            if len(df_sim_model) < 24:
+                df_sim_model = df_source.copy()
+            ridge, mo_clean = train_demand_model(len(df_sim_model), df_sim_model)
+
+            last_trend = int(mo_clean["Trend_Index"].iloc[-1]) + 1
+            last_1 = float(mo_clean["Total_Unit"].iloc[-1])
+            last_2 = float(mo_clean["Total_Unit"].iloc[-2]) if len(mo_clean) >= 2 else last_1
+            same_month_hist = mo_clean[mo_clean["Bulan"] == in_bulan]["Total_Unit"]
+            lag_12 = float(same_month_hist.iloc[-1]) if not same_month_hist.empty else last_1
+            roll_3 = float(mo_clean["Total_Unit"].tail(3).mean())
+
+            pred_unit = int(max(
+                ridge.predict(pd.DataFrame([{
+                    "Bulan": in_bulan,
+                    "Is_Peak_Season": in_peak,
+                    "Is_Covid": 0,
+                    "Bulan_Sin": np.sin(2 * np.pi * in_bulan / 12),
+                    "Bulan_Cos": np.cos(2 * np.pi * in_bulan / 12),
+                    "Trend_Index": last_trend,
+                    "Lag_1_Unit": last_1,
+                    "Lag_2_Unit": last_2,
+                    "Lag_12_Unit": lag_12,
+                    "Rolling_3M_Unit": roll_3,
+                }]))[0],
+                50,
+            ))
+
+            nama_bln = pd.to_datetime(str(in_bulan), format="%m").strftime("%B")
             st.metric(
-                label=f"Proyeksi Kebutuhan Unit ({nama_bln})",
-                value=f"{pred_unit:,} Pcs",
-                delta="Kapasitas Tinggi" if in_peak else "Kapasitas Normal"
+                label=f"Proyeksi kebutuhan unit ({nama_bln})",
+                value=f"{pred_unit:,} pcs",
+                delta="Kapasitas tinggi (Peak Season)" if in_peak else "Kapasitas normal",
+                border=True,
             )
-            st.markdown(f"""
-            <div class="insight-box">
-                <b>💡 Rekomendasi Kapasitas:</b><br>
-                Berdasarkan proyeksi <b>{pred_unit:,} pcs</b> perlengkapan, konveksi disarankan mengamankan minimal <b>{int(pred_unit*1.5):,} meter kain drill</b> dan menugaskan minimal <b>{max(4, int(pred_unit/40))} tenaga penjahit aktif</b>.
-            </div>
-            """, unsafe_allow_html=True)
+            st.info(
+                f"Berdasarkan proyeksi **{pred_unit:,} pcs** (skala skenario simulasi jangka panjang), "
+                f"estimasi kebutuhan *buffer* bahan baku setara **{int(pred_unit * 1.5):,} meter kain drill** "
+                f"dan alokasi minimal **{max(4, int(pred_unit / 40))} tenaga penjahit aktif**.",
+                title="Rekomendasi Perencanaan Kapasitas"
+            )
+
+    st.divider()
+    with st.expander("Ringkasan evaluasi Before vs After Feature Engineering & kesiapan integrasi API"):
+        eval_col1, eval_col2 = st.columns(2)
+        with eval_col1:
+            st.markdown("**Model 1: Klasifikasi Prioritas (Test Set 20%)**")
+            st.dataframe(
+                pd.DataFrame([
+                    {"Eksperimen": "Before FE (2 Fitur)", "Model": "Logistic Regression", "Accuracy": "97,07%", "F1-Score": "0,0000"},
+                    {"Eksperimen": "After FE (4 Fitur)", "Model": "Logistic Regression", "Accuracy": "99,67%", "F1-Score": "0,9429"},
+                    {"Eksperimen": "Before FE (2 Fitur)", "Model": "Random Forest", "Accuracy": "97,07%", "F1-Score": "0,0000"},
+                    {"Eksperimen": "After FE (4 Fitur)", "Model": "Random Forest", "Accuracy": "99,67%", "F1-Score": "0,9429"},
+                ]),
+                width="stretch",
+                hide_index=True,
+                alt="Perbandingan kinerja model klasifikasi sebelum dan sesudah feature engineering",
+            )
+        with eval_col2:
+            st.markdown("**Model 2: Peramalan Unit Bulanan (Time-Series Test 27 Bulan)**")
+            st.dataframe(
+                pd.DataFrame([
+                    {"Eksperimen": "Before FE (Tahun+Bulan)", "Model": "Ridge Regression", "MAE": "31,8 pcs", "R²": "-0,2935"},
+                    {"Eksperimen": "After FE (+Peak/COVID/Lag)", "Model": "Ridge Regression", "MAE": "19,9 pcs", "R²": "+0,6118"},
+                    {"Eksperimen": "Before FE (Tahun+Bulan)", "Model": "Random Forest", "MAE": "18,7 pcs", "R²": "+0,6281"},
+                    {"Eksperimen": "After FE (+Peak/COVID/Lag)", "Model": "Random Forest", "MAE": "17,3 pcs", "R²": "+0,6962"},
+                ]),
+                width="stretch",
+                hide_index=True,
+                alt="Perbandingan kinerja model peramalan sebelum dan sesudah feature engineering",
+            )
+        st.caption(
+            "Artefak model terlatih (`models/priority_classifier.joblib`, `models/demand_forecaster_ridge.joblib`) "
+            "dan modul inferensi `models/predict.py` siap dibungkus menjadi REST API oleh tim Full-Stack. "
+            "Tambahkan query `?embed=true` pada URL Streamlit untuk mode sematan `<iframe>` yang ringkas."
+        )
