@@ -77,7 +77,7 @@ export default function LoginPage({ onNavigate, onLoginSuccess, initialTab = 'ma
         role: 'Panitia Pengadaan',
       };
       if (onLoginSuccess) onLoginSuccess(user);
-      onNavigate('landing');
+      else onNavigate('customer');
     }, 600);
   };
 
@@ -113,7 +113,7 @@ export default function LoginPage({ onNavigate, onLoginSuccess, initialTab = 'ma
         role: registerRole === 'sekolah' ? 'Panitia Pengadaan Sekolah' : 'Pembina Sanggar / Komunitas',
       };
       if (onLoginSuccess) onLoginSuccess(newUser);
-      onNavigate('landing');
+      else onNavigate('customer');
     }, 700);
   };
 
@@ -129,7 +129,7 @@ export default function LoginPage({ onNavigate, onLoginSuccess, initialTab = 'ma
         role: 'Kepala Sekolah / Penanggung Jawab',
       };
       if (onLoginSuccess) onLoginSuccess(user);
-      onNavigate('landing');
+      else onNavigate('customer');
     }, 500);
   };
 

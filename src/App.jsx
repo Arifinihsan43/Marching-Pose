@@ -70,7 +70,7 @@ export default function App() {
     } catch (e) {
       // ignore
     }
-    handleNavigate('landing');
+    handleNavigate('customer');
   };
 
   const handleLogout = () => {
