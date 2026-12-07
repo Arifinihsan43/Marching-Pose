@@ -105,4 +105,85 @@
   animation: gentleFloat 5s ease-in-out infinite;
 }
 
+/* Smooth Auth & Ambient Animations */
+@keyframes authEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes authTabSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auroraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-18px, 16px, 0) scale(0.96);
+  }
+}
+
+@keyframes auroraDriftReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(-22px, 16px, 0) scale(0.95);
+  }
+  66% {
+    transform: translate3d(20px, -14px, 0) scale(1.05);
+  }
+}
+
+@keyframes rhythmPulse {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-auth-enter {
+  animation: authEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-auth-tab {
+  animation: authTabSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-aurora-slow {
+  animation: auroraDrift 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora-reverse {
+  animation: auroraDriftReverse 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-rhythm-bar {
+  transform-origin: bottom;
+  animation: rhythmPulse 1.4s ease-in-out infinite;
+}
+
 
