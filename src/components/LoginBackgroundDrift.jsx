@@ -218,111 +218,53 @@ function DotSeparator() {
   );
 }
 
-// ================= MARQUEE LANE COMPONENT (SEAMLESS INFINITE LOOP TO THE RIGHT) ================= //
-
-function MarqueeLane({ items, animationClass, topClass, opacityClass = "opacity-75" }) {
-  // Duplikasi 4x pada setiap paruh agar total lebar satu paruh > 3500px,
-  // sehingga pada layar besar sekalipun animasi tidak pernah terputus / kosong di sisi kanan
-  const halfSet = [...items, ...items, ...items, ...items];
-
-  return (
-    <div className={`absolute ${topClass} left-0 w-full overflow-hidden pointer-events-none select-none ${opacityClass}`}>
-      <div className={`${animationClass} flex items-center`}>
-        {/* Set 1 */}
-        <div className="flex items-center flex-shrink-0">
-          {halfSet.map((item, index) => (
-            <React.Fragment key={`s1-${index}`}>
-              <div className="flex-shrink-0 transition-transform">
-                {item.component}
-              </div>
-              <DotSeparator />
-            </React.Fragment>
-          ))}
-        </div>
-        {/* Set 2 (Cerminan identik untuk loop berulang mulus tanpa jeda) */}
-        <div className="flex items-center flex-shrink-0">
-          {halfSet.map((item, index) => (
-            <React.Fragment key={`s2-${index}`}>
-              <div className="flex-shrink-0 transition-transform">
-                {item.component}
-              </div>
-              <DotSeparator />
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ================= MAIN BACKGROUND DRIFT COMPONENT ================= //
+// ================= CALM AMBIENT STAGE BACKGROUND ================= //
 
 export default function LoginBackgroundDrift() {
-  // Ordered sequence matching user's sketch:
-  // Drum • Trumpet • Costume • Guitar • Shako Hat • Boots • Cymbals • Notes
-  const baseSequence = [
-    { component: <SnareDrumGraphic className="w-9 h-9 sm:w-11 sm:h-11" /> },
-    { component: <TrumpetGraphic className="w-9 h-9 sm:w-11 sm:h-11" /> },
-    { component: <CostumeGraphic className="w-9 h-9 sm:w-11 sm:h-11" /> },
-    { component: <GuitarGraphic className="w-9 h-9 sm:w-11 sm:h-11" /> },
-    { component: <ShakoGraphic className="w-9 h-9 sm:w-11 sm:h-11" /> },
-    { component: <BootsGraphic className="w-9 h-9 sm:w-11 sm:h-11" /> },
-    { component: <CymbalsGraphic className="w-9 h-9 sm:w-11 sm:h-11" /> },
-    { component: <NotesGraphic className="w-9 h-9 sm:w-11 sm:h-11" /> },
-  ];
-
-  // Helper untuk merotasi susunan elemen agar setiap baris memiliki variasi yang dinamis
-  const rotateArray = (arr, n) => arr.slice(n).concat(arr.slice(0, n));
-
-  const lane1Items = baseSequence;
-  const lane2Items = rotateArray(baseSequence, 3);
-  const lane3Items = baseSequence.slice().reverse();
-  const lane4Items = rotateArray(baseSequence, 5);
-  const lane5Items = rotateArray(baseSequence, 2);
-
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 select-none">
-      {/* 5 Baris Lintasan Animasi Mengalir Tenang & Lembut ke Kanan Secara Penuh & Seamless */}
-      
-      {/* Baris 1: Atas */}
-      <MarqueeLane
-        items={lane1Items}
-        animationClass="animate-drift-right-1"
-        topClass="top-[6%] sm:top-[7%]"
-        opacityClass="opacity-50"
+      {/* Subtle Architectural Dot Grid */}
+      <div
+        className="absolute inset-0 opacity-[0.35]"
+        style={{
+          backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
       />
 
-      {/* Baris 2: Atas-Tengah */}
-      <MarqueeLane
-        items={lane2Items}
-        animationClass="animate-drift-right-2"
-        topClass="top-[25%] sm:top-[27%]"
-        opacityClass="opacity-45"
-      />
+      {/* Organic Breathing Aurora Orbs */}
+      <div className="animate-aurora-slow absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full bg-gradient-to-br from-sky-200/45 via-blue-100/35 to-transparent blur-3xl" />
+      <div className="animate-aurora-reverse absolute top-1/4 -right-28 w-[420px] h-[420px] rounded-full bg-gradient-to-bl from-amber-200/40 via-yellow-100/25 to-transparent blur-3xl" />
+      <div className="animate-aurora-slow absolute -bottom-32 left-1/3 w-[440px] h-[440px] rounded-full bg-gradient-to-tr from-slate-300/35 via-sky-100/30 to-transparent blur-3xl" />
 
-      {/* Baris 3: Tengah (Di belakang ruang antara kedua kotak) */}
-      <MarqueeLane
-        items={lane3Items}
-        animationClass="animate-drift-right-3"
-        topClass="top-[46%] sm:top-[48%]"
-        opacityClass="opacity-40"
-      />
+      {/* Sparse, Tasteful Floating Musical Accents at Outer Edges */}
+      <div
+        className="hidden md:block absolute top-[14%] left-[4%] opacity-25 animate-gentle-float"
+        style={{ animationDuration: '7s' }}
+      >
+        <TrumpetGraphic className="w-12 h-12 -rotate-12" />
+      </div>
 
-      {/* Baris 4: Tengah-Bawah */}
-      <MarqueeLane
-        items={lane4Items}
-        animationClass="animate-drift-right-4"
-        topClass="top-[67%] sm:top-[69%]"
-        opacityClass="opacity-45"
-      />
+      <div
+        className="hidden md:block absolute bottom-[14%] left-[6%] opacity-20 animate-gentle-float"
+        style={{ animationDuration: '8.5s', animationDelay: '1.2s' }}
+      >
+        <SnareDrumGraphic className="w-12 h-12 rotate-6" />
+      </div>
 
-      {/* Baris 5: Bawah */}
-      <MarqueeLane
-        items={lane5Items}
-        animationClass="animate-drift-right-5"
-        topClass="top-[86%] sm:top-[88%]"
-        opacityClass="opacity-50"
-      />
+      <div
+        className="hidden md:block absolute top-[18%] right-[4%] opacity-25 animate-gentle-float"
+        style={{ animationDuration: '7.5s', animationDelay: '0.6s' }}
+      >
+        <ShakoGraphic className="w-12 h-12 rotate-12" />
+      </div>
+
+      <div
+        className="hidden md:block absolute bottom-[16%] right-[5%] opacity-20 animate-gentle-float"
+        style={{ animationDuration: '9s', animationDelay: '1.8s' }}
+      >
+        <CostumeGraphic className="w-12 h-12 -rotate-6" />
+      </div>
     </div>
   );
 }
