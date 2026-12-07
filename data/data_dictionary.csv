@@ -1,0 +1,35 @@
+Nama_Kolom,Tipe_Data,Tahap,Deskripsi
+ID_Pesanan,VARCHAR,Data Asli,Nomor unik transaksi pesanan (Format: MP-YYYY-XXXXX)
+Tanggal_Pesanan,DATETIME,Cleaning,Tanggal transaksi pesanan (standarisasi dari kolom Tanggal)
+Nama_Pelanggan,VARCHAR,Data Asli,"Nama sekolah, instansi pemerintah, komunitas, atau toko alat musik"
+Kategori_Pelanggan,VARCHAR,Cleaning,"10 segmen pelanggan terstandarisasi (Sekolah SD/SMP/SMA/SMK/TK/Kedinasan, Instansi, Komunitas, Toko)"
+Alamat,VARCHAR,Data Asli,Alamat kecamatan/kota/provinsi pengiriman di Indonesia
+No_HP,VARCHAR,Data Asli,Nomor kontak pelanggan bertopeng XXXX demi privasi data
+Kategori_Produk,VARCHAR,Data Asli,"8 kategori produk utama drumband, kostum, paket, aksesoris, dan sparepart"
+Item_Pesanan,VARCHAR,Data Asli,Nama spesifik barang/paket yang dipesan
+Jumlah,INTEGER,Data Asli,Kuantitas unit barang yang dipesan (pcs)
+Detail_Custom,VARCHAR,Data Asli,"Spesifikasi ukuran, warna, bahan kain drill, atau kelengkapan pesanan"
+Harga_Satuan,BIGINT,Data Asli,Harga satuan barang dalam Rupiah (disesuaikan inflasi 2015-2026 pada baris Simulasi)
+Total_Harga,BIGINT,Cleaning,Nilai total transaksi (Jumlah x Harga_Satuan) dalam Rupiah
+Status_Pembayaran,VARCHAR,Data Asli,Status pelunasan pembayaran (Lunas)
+Keterangan_Order,VARCHAR,Data Asli,Status keterulangan transaksi: Baru atau Repeat Order
+Momen_Kebutuhan,VARCHAR,Cleaning,"Pemicu kegiatan (Inventaris, Festival, Pawai, Takbiran, Parade taruna, dll.)"
+Wilayah,VARCHAR,Data Asli,"7 wilayah geografis pengiriman Indonesia (DIY, Jawa Non-DIY, Sumatera, Kalimantan, Sulawesi, Bali & NT, Maluku & Papua)"
+Sumber_Data,VARCHAR,Data Asli,Label etika data: Asli (149 transaksi nyata UMKM) atau Simulasi (6.000 sintetis 2015-2026)
+Tahun,INTEGER,Feature Eng,Tahun transaksi diekstrak dari Tanggal_Pesanan (2015-2026)
+Bulan,INTEGER,Feature Eng,Bulan kalender transaksi (1-12)
+Bulan_Tahun,VARCHAR,Feature Eng,Format periode YYYY-MM untuk agregasi deret waktu bulanan
+Nama_Bulan,VARCHAR,Feature Eng,Singkatan nama bulan (Jan-Dec) untuk visualisasi
+Is_High_Priority,BINARY (0/1),Target ML 1,1 jika Total_Harga >= Rp 3.000.000 ATAU Jumlah >= 15 pcs (Wholesale/Prioritas Tinggi)
+Is_Peak_Season,BINARY (0/1),Feature Eng,"1 pada bulan Juni, Juli, Agustus (Tahun Ajaran Baru & HUT RI sesuai Catatan_Data)"
+Is_Covid,BINARY (0/1),Feature Eng,1 pada tahun 2020-2021 (shock pandemi COVID-19 & PSBB/PPKM Darurat)
+Bulan_Sin,FLOAT,Feature Eng,Transformasi siklis sin(2*pi*Bulan/12) agar Desember dan Januari berdekatan
+Bulan_Cos,FLOAT,Feature Eng,Transformasi siklis cos(2*pi*Bulan/12) untuk representasi musiman kontinu
+Lag_12_Unit,FLOAT,Feature Eng,"Total unit terjual pada bulan yang sama tahun sebelumnya (shift 12, tanpa leakage)"
+Rolling_3M_Unit,FLOAT,Feature Eng,"Rata-rata bergerak 3 bulan sebelumnya (shift 1 + rolling 3, tanpa leakage)"
+kategori,VARCHAR,Gen AI FAQ,"7 domain topik FAQ (produk, pemesanan, lainnya, ekspedisi, keluhan, produksi, custom)"
+intent,VARCHAR,Target Gen AI,"4 kelas intensi chatbot (tanya_produk, pemesanan, lainnya, keluhan)"
+topik,VARCHAR,Gen AI FAQ,"Sub-topik spesifik pertanyaan pelanggan (mis. Harga pianika, Pembayaran DP)"
+contoh_pertanyaan,TEXT,Gen AI FAQ,Contoh kalimat pertanyaan alami pelanggan dalam Bahasa Indonesia
+jawaban,TEXT,Gen AI FAQ,Respon standar chatbot terverifikasi owner/katalog/alur sistem
+status,VARCHAR,Gen AI FAQ,"Sumber & status validasi jawaban (Sesuai info/katalog owner, Template, Fallback, dll.)"

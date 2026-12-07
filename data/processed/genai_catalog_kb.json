@@ -1,0 +1,1194 @@
+{
+  "mitra_umkm": "Marching Pose (D.I. Yogyakarta)",
+  "tim_capstone": "A26-CS056 - Asah 2026",
+  "kebijakan_data": {
+    "data_primer_riil": "149 transaksi nyata UMKM (3 Jan 2025 - 11 Jul 2026), Total Omzet Rp 333.231.000",
+    "data_simulasi_sintetis": "6.000 transaksi sintetis (1 Jan 2015 - 29 Nov 2026) berkalibrasi inflasi RI & COVID-19; TIDAK boleh diklaim sebagai catatan pembukuan nyata UMKM.",
+    "sumber_faq": "data/data_2.csv (127 baris FAQ & Intent Chatbot)"
+  },
+  "ringkasan_bisnis_riil": {
+    "omzet_total_rp": 333231000,
+    "omzet_luar_diy_persen": 65.59,
+    "wilayah_layanan": [
+      "Bali & Nusa Tenggara",
+      "D.I. Yogyakarta",
+      "Jawa Non-DIY",
+      "Kalimantan",
+      "Maluku & Papua",
+      "Sulawesi",
+      "Sumatera"
+    ],
+    "puncak_musiman_referensi": "Juni-Agustus (Tahun Ajaran Baru & HUT RI 17 Agustus), Desember (tutup anggaran), dan pra-Idul Fitri (Takbiran)"
+  },
+  "katalog_produk_riil": [
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Baju Seragam Drumband",
+      "harga_min_rp": 168000,
+      "harga_max_rp": 215000,
+      "harga_rata2_rp": 185091,
+      "total_unit_terjual_riil": 368,
+      "frekuensi_order_riil": 22,
+      "contoh_custom": [
+        "Ukuran TK, Biru-Kuning, Bahan Drill",
+        "Ukuran M, Hijau Botol-Kuning Emas, Drill Japan",
+        "Ukuran L, Merah-Putih-Emas, Bahan Drill Japan"
+      ]
+    },
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Topi / Shako Drumband",
+      "harga_min_rp": 48000,
+      "harga_max_rp": 168000,
+      "harga_rata2_rp": 61333,
+      "total_unit_terjual_riil": 150,
+      "frekuensi_order_riil": 9,
+      "contoh_custom": [
+        "Ukuran TK, Biru-Kuning, Bulu Putih",
+        "Shako Merah Marun Jambul Bulu Emas Lambang Logam",
+        "Bahan Laken Beludru Biru-Silver, Jambul Bulu Putih"
+      ]
+    },
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Aksesoris Seragam (Selempang/Jambul/Sabuk)",
+      "harga_min_rp": 45000,
+      "harga_max_rp": 70000,
+      "harga_rata2_rp": 59000,
+      "total_unit_terjual_riil": 81,
+      "frekuensi_order_riil": 5,
+      "contoh_custom": [
+        "Selempang Korsp Praja Kuning Emas Bordir Timbul",
+        "Selempang & Sabuk Emas, Satin Premium",
+        "Selempang Satin Hijau Daun Bordir Emas"
+      ]
+    },
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Sepatu Drumband",
+      "harga_min_rp": 81000,
+      "harga_max_rp": 87000,
+      "harga_rata2_rp": 85000,
+      "total_unit_terjual_riil": 48,
+      "frekuensi_order_riil": 3,
+      "contoh_custom": [
+        "Sepatu Boots Putih Lis Biru Laut Standar Pelayaran 38",
+        "Ukuran 38, Hitam Mengkilap Pantofel Boots",
+        "Ukuran 33- Putih Lis Navy Boots Anak"
+      ]
+    },
+    {
+      "kategori": "Sparepart",
+      "nama_produk": "Drum Head",
+      "harga_min_rp": 50000,
+      "harga_max_rp": 90000,
+      "harga_rata2_rp": 75385,
+      "total_unit_terjual_riil": 44,
+      "frekuensi_order_riil": 13,
+      "contoh_custom": [
+        "Membran Putih Susu 12 Inch Tebal 0.25mm untuk Snare",
+        "Head Drum Putih 13 Inch Batter Head",
+        "Head Drum Putih 12 Inch Single Ply Batter Head"
+      ]
+    },
+    {
+      "kategori": "Alat Musik Melodis",
+      "nama_produk": "Pianika",
+      "harga_min_rp": 150000,
+      "harga_max_rp": 150000,
+      "harga_rata2_rp": 150000,
+      "total_unit_terjual_riil": 37,
+      "frekuensi_order_riil": 12,
+      "contoh_custom": [
+        "Pianika 32 Keys Biru Standar Sekolah Lengkap Tas",
+        "Pianika 32 Keys Biru & Pink Lengkap Tiupan & Selang",
+        "Pianika Standar Sekolah Lengkap Tas & Selang Tiup"
+      ]
+    },
+    {
+      "kategori": "Alat Musik Perkusi",
+      "nama_produk": "Bass Drum",
+      "harga_min_rp": 320000,
+      "harga_max_rp": 365000,
+      "harga_rata2_rp": 345000,
+      "total_unit_terjual_riil": 22,
+      "frekuensi_order_riil": 8,
+      "contoh_custom": [
+        "Ukuran 18 Inch, Warna Hijau Tua Metalik Logo Masjid",
+        "Ukuran 18 Inch Hitam Glossy Logo Satpol PP",
+        "Ukuran 14 Inch"
+      ]
+    },
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Kepala Macan (Maskot Bass Drum)",
+      "harga_min_rp": 870000,
+      "harga_max_rp": 3000000,
+      "harga_rata2_rp": 2633529,
+      "total_unit_terjual_riil": 22,
+      "frekuensi_order_riil": 17,
+      "contoh_custom": [
+        "Kerangka Spon Fiber, Bulu Loreng Harimau Jawa Ringan",
+        "Maskot Harimau Loreng Emas, Fiber Kokoh",
+        "Model Harimau Putih & Kumbang Hitam, Bulu Halus"
+      ]
+    },
+    {
+      "kategori": "Stik & Pemukul",
+      "nama_produk": "Stick Drum",
+      "harga_min_rp": 12500,
+      "harga_max_rp": 12500,
+      "harga_rata2_rp": 12500,
+      "total_unit_terjual_riil": 18,
+      "frekuensi_order_riil": 5,
+      "contoh_custom": [
+        "Standar Oak Wood",
+        "Hickory 5A Pasang Pasukan Drumband",
+        "Standard Hickory 5B Pasang"
+      ]
+    },
+    {
+      "kategori": "Alat Musik Perkusi",
+      "nama_produk": "Tenor Drum",
+      "harga_min_rp": 435000,
+      "harga_max_rp": 435000,
+      "harga_rata2_rp": 435000,
+      "total_unit_terjual_riil": 17,
+      "frekuensi_order_riil": 8,
+      "contoh_custom": [
+        "Ukuran 14 Inch Semi HTS, Warna Hijau Tua Kaligrafi",
+        "Ukuran 14 Inch, Semi HTS, Warna Hijau Tua Glossy",
+        "Ukuran 14 Inch HTS Competition Snare, Silver Sparkle"
+      ]
+    },
+    {
+      "kategori": "Alat Musik Tiup",
+      "nama_produk": "Terompet Drumband",
+      "harga_min_rp": 150000,
+      "harga_max_rp": 1800000,
+      "harga_rata2_rp": 1622727,
+      "total_unit_terjual_riil": 16,
+      "frekuensi_order_riil": 11,
+      "contoh_custom": [
+        "Piston Brass Bb, Gold Lacquer finish",
+        "Marching Trumpet Bb Gold Lacquer Brass",
+        "Marching Trumpet Bb Brass Silver Plated"
+      ]
+    },
+    {
+      "kategori": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Stick Mayoret",
+      "harga_min_rp": 90000,
+      "harga_max_rp": 270000,
+      "harga_rata2_rp": 230000,
+      "total_unit_terjual_riil": 15,
+      "frekuensi_order_riil": 7,
+      "contoh_custom": [
+        "Ukuran SMP",
+        "Ukuran SD",
+        "Dewasa, Merah"
+      ]
+    },
+    {
+      "kategori": "Alat Musik Perkusi",
+      "nama_produk": "Simbal",
+      "harga_min_rp": 330000,
+      "harga_max_rp": 390000,
+      "harga_rata2_rp": 350000,
+      "total_unit_terjual_riil": 12,
+      "frekuensi_order_riil": 3,
+      "contoh_custom": [
+        "Ukuran 14 Inch, Kuningan Tebal + Pad & Tali",
+        "Ukuran 16 Inch Heavy Brass, Strap Kulit Tebal",
+        "Ukuran 14 Inch Brass Kuningan Pad Busa Tali Kulit"
+      ]
+    },
+    {
+      "kategori": "Stik & Pemukul",
+      "nama_produk": "Stick Tenor",
+      "harga_min_rp": 20000,
+      "harga_max_rp": 20000,
+      "harga_rata2_rp": 20000,
+      "total_unit_terjual_riil": 10,
+      "frekuensi_order_riil": 2,
+      "contoh_custom": [
+        "Standard Maple Wood 5A Pasang",
+        "Kayu Mahoni Standar Drumband Pasang"
+      ]
+    },
+    {
+      "kategori": "Alat Musik Perkusi",
+      "nama_produk": "Marching Bell",
+      "harga_min_rp": 200000,
+      "harga_max_rp": 320000,
+      "harga_rata2_rp": 260000,
+      "total_unit_terjual_riil": 9,
+      "frekuensi_order_riil": 2,
+      "contoh_custom": [
+        "27 Keys Anak, Standar TK, Warna Chrome",
+        "Marching Bell"
+      ]
+    },
+    {
+      "kategori": "Alat Musik Melodis",
+      "nama_produk": "Bellyra (Blira)",
+      "harga_min_rp": 300000,
+      "harga_max_rp": 300000,
+      "harga_rata2_rp": 300000,
+      "total_unit_terjual_riil": 6,
+      "frekuensi_order_riil": 2,
+      "contoh_custom": [
+        "27 Keys Nada C Standar SD, Bilah Logam Chrome",
+        "27 Keys Standar SD, Nada Jernih Chrome"
+      ]
+    },
+    {
+      "kategori": "Atribut & Aksesori Mayoret",
+      "nama_produk": "stick mayoret",
+      "harga_min_rp": 240000,
+      "harga_max_rp": 270000,
+      "harga_rata2_rp": 255000,
+      "total_unit_terjual_riil": 6,
+      "frekuensi_order_riil": 2,
+      "contoh_custom": [
+        "120cm",
+        "150cm"
+      ]
+    },
+    {
+      "kategori": "Sparepart",
+      "nama_produk": "Snappyy Snare",
+      "harga_min_rp": 16000,
+      "harga_max_rp": 16000,
+      "harga_rata2_rp": 16000,
+      "total_unit_terjual_riil": 5,
+      "frekuensi_order_riil": 1,
+      "contoh_custom": [
+        "ukuran 14 inch"
+      ]
+    },
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Kepala Hiu (Maskot Bass Drum)",
+      "harga_min_rp": 3000000,
+      "harga_max_rp": 3000000,
+      "harga_rata2_rp": 3000000,
+      "total_unit_terjual_riil": 4,
+      "frekuensi_order_riil": 3,
+      "contoh_custom": [
+        "Maskot Harimau Kumbang Hitam Mata Kristal Merah PIP",
+        "Maskot Kepala Hiu Emas Bulu Halus Taring Resin",
+        "Model Hiu"
+      ]
+    },
+    {
+      "kategori": "Alat Musik Perkusi",
+      "nama_produk": "Snare Drum",
+      "harga_min_rp": 435000,
+      "harga_max_rp": 435000,
+      "harga_rata2_rp": 435000,
+      "total_unit_terjual_riil": 3,
+      "frekuensi_order_riil": 2,
+      "contoh_custom": [
+        "Ukuran 14 Inch HTS, Warna Biru Metalik",
+        "Snare Drum 14 Inch Semi HTS Hijau Metalik"
+      ]
+    },
+    {
+      "kategori": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Bendera Color Guard",
+      "harga_min_rp": 70000,
+      "harga_max_rp": 70000,
+      "harga_rata2_rp": 70000,
+      "total_unit_terjual_riil": 3,
+      "frekuensi_order_riil": 1,
+      "contoh_custom": [
+        "SMP biru putih"
+      ]
+    },
+    {
+      "kategori": "Paket Produk",
+      "nama_produk": "Paket Lengkap Pasukan & Alat Drumband",
+      "harga_min_rp": 18000000,
+      "harga_max_rp": 26000000,
+      "harga_rata2_rp": 21666667,
+      "total_unit_terjual_riil": 3,
+      "frekuensi_order_riil": 3,
+      "contoh_custom": [
+        "Paket Parade Kemerdekaan RI 35 Personel Komplit",
+        "Paket Pasukan Upacara HUT RI Pemkab 45 Personel Lengkap",
+        "Paket Drumband 35 Personel + Alat"
+      ]
+    },
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Kepala Elang(Maskot Bass Drum)",
+      "harga_min_rp": 3000000,
+      "harga_max_rp": 3000000,
+      "harga_rata2_rp": 3000000,
+      "total_unit_terjual_riil": 2,
+      "frekuensi_order_riil": 1,
+      "contoh_custom": [
+        "Maskot Elang Kerangka Spon Fiber Bulu Emas"
+      ]
+    },
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Kepala Singa Laut (Maskot Bass Drum)",
+      "harga_min_rp": 3000000,
+      "harga_max_rp": 3000000,
+      "harga_rata2_rp": 3000000,
+      "total_unit_terjual_riil": 2,
+      "frekuensi_order_riil": 1,
+      "contoh_custom": [
+        "Model Singa Laut Hitam"
+      ]
+    },
+    {
+      "kategori": "Paket Produk",
+      "nama_produk": "Paket Lengkap Alat Drumband",
+      "harga_min_rp": 15000000,
+      "harga_max_rp": 18000000,
+      "harga_rata2_rp": 16500000,
+      "total_unit_terjual_riil": 2,
+      "frekuensi_order_riil": 2,
+      "contoh_custom": [
+        "Paket Parade Kebudayaan Bahari 40 Personel Komplit",
+        "Paket Standar Parade Budaya 40 Personel"
+      ]
+    },
+    {
+      "kategori": "Stik & Pemukul",
+      "nama_produk": "Stick Bass Drum",
+      "harga_min_rp": 39000,
+      "harga_max_rp": 39000,
+      "harga_rata2_rp": 39000,
+      "total_unit_terjual_riil": 2,
+      "frekuensi_order_riil": 1,
+      "contoh_custom": [
+        "Maple Wood 5A & 7A Pasang Standard"
+      ]
+    },
+    {
+      "kategori": "Stik & Pemukul",
+      "nama_produk": "Stick Marching Bell",
+      "harga_min_rp": 10000,
+      "harga_max_rp": 10000,
+      "harga_rata2_rp": 10000,
+      "total_unit_terjual_riil": 2,
+      "frekuensi_order_riil": 1,
+      "contoh_custom": [
+        "Standard Maple Wood 5A Pasang"
+      ]
+    },
+    {
+      "kategori": "Kostum & Atribut Tim",
+      "nama_produk": "Kepala Elang (Maskot Bass Drum)",
+      "harga_min_rp": 3000000,
+      "harga_max_rp": 3000000,
+      "harga_rata2_rp": 3000000,
+      "total_unit_terjual_riil": 1,
+      "frekuensi_order_riil": 1,
+      "contoh_custom": [
+        "Maskot Elang Spon Fiber Ringan Dipakai"
+      ]
+    },
+    {
+      "kategori": "Sparepart",
+      "nama_produk": "Snappy Snare",
+      "harga_min_rp": 16000,
+      "harga_max_rp": 16000,
+      "harga_rata2_rp": 16000,
+      "total_unit_terjual_riil": 1,
+      "frekuensi_order_riil": 1,
+      "contoh_custom": [
+        "Ukuran 14 Inch"
+      ]
+    }
+  ],
+  "profil_brand_resmi": {
+    "nama": "Marching Pose",
+    "tagline": "All About Marching, All in One Place",
+    "berdiri_sejak": 2005,
+    "pengalaman": "20+ tahun melayani pelanggan di seluruh Indonesia",
+    "alamat": "Jl. Golo, UH V No.896, Pandeyan, Kec. Umbulharjo, Kota Yogyakarta, D.I. Yogyakarta 55161",
+    "jam_operasional": "09.00–17.00 WIB",
+    "instagram": "https://www.instagram.com/marchingpose?lqvp=djl0djlsN21vaTdw",
+    "google_maps": "https://maps.app.goo.gl/ZNTgi8tMrhmE4pna6?g_st=ac",
+    "keunggulan": [
+      "20+ Tahun Pengalaman (sejak 2005)",
+      "Jangkauan Seluruh Indonesia",
+      "Pilihan Produk Lengkap (Lokal & Impor Internasional)",
+      "Layanan Custom (desain, warna, bahan, spesifikasi)",
+      "Visi Berkembang ke Pasar Internasional"
+    ],
+    "alur_pemesanan": [
+      "1. Pilih Produk di katalog website",
+      "2. Konsultasi spesifikasi, jumlah, dan custom via WhatsApp",
+      "3. Konfirmasi Pesanan (detail, harga, DP 50%)",
+      "4. Proses Pesanan (ready stock atau produksi 1–4 minggu)",
+      "5. Pengiriman (darat/laut/udara atau ambil langsung di Yogyakarta)"
+    ]
+  },
+  "katalog_resmi_landing_page": [
+    {
+      "kode_sku": "MP-CAT-001",
+      "kategori_produk": "Alat Musik Melodis",
+      "nama_produk": "Pianika",
+      "varian_ukuran": "Standar",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "Pianika, 2 mouthpiece (panjang & pendek), selang putih, buku panduan, tas/softcase, tali panjang pundak",
+      "harga_rp": 150000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-002",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Bass Drum",
+      "varian_ukuran": "14 inch",
+      "pilihan_warna": "Hitam, Merah, Oranye, Biru, Putih",
+      "kelengkapan_spesifikasi": "1 bass drum body triplek, 2 sabuk/pengait, 1 pasang stik; cocok drumband & supporter",
+      "harga_rp": 320000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-003",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Bass Drum",
+      "varian_ukuran": "16 inch",
+      "pilihan_warna": "Hitam, Merah, Oranye, Biru, Putih",
+      "kelengkapan_spesifikasi": "1 bass drum body triplek, 2 sabuk/pengait, 1 pasang stik; cocok drumband & supporter",
+      "harga_rp": 340000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-004",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Bass Drum",
+      "varian_ukuran": "18 inch",
+      "pilihan_warna": "Hitam, Merah, Oranye, Biru, Putih",
+      "kelengkapan_spesifikasi": "1 bass drum body triplek, 2 sabuk/pengait, 1 pasang stik; cocok drumband & supporter",
+      "harga_rp": 365000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-005",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Cymbals",
+      "varian_ukuran": "10 inch",
+      "pilihan_warna": "Logam / Brass",
+      "kelengkapan_spesifikasi": "1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",
+      "harga_rp": 275000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Import Quality"
+    },
+    {
+      "kode_sku": "MP-CAT-006",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Cymbals",
+      "varian_ukuran": "12 inch",
+      "pilihan_warna": "Logam / Brass",
+      "kelengkapan_spesifikasi": "1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",
+      "harga_rp": 290000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Import Quality"
+    },
+    {
+      "kode_sku": "MP-CAT-007",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Cymbals",
+      "varian_ukuran": "14 inch",
+      "pilihan_warna": "Logam / Brass",
+      "kelengkapan_spesifikasi": "1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",
+      "harga_rp": 330000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Import Quality"
+    },
+    {
+      "kode_sku": "MP-CAT-008",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Cymbals",
+      "varian_ukuran": "16 inch",
+      "pilihan_warna": "Logam / Brass",
+      "kelengkapan_spesifikasi": "1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",
+      "harga_rp": 390000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Import Quality"
+    },
+    {
+      "kode_sku": "MP-CAT-009",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Cymbals",
+      "varian_ukuran": "18 inch",
+      "pilihan_warna": "Logam / Brass",
+      "kelengkapan_spesifikasi": "1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",
+      "harga_rp": null,
+      "status_harga": "Konfirmasi Owner",
+      "merek_asal": "Import Quality"
+    },
+    {
+      "kode_sku": "MP-CAT-010",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Marching Bell",
+      "varian_ukuran": "TK",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 set marching bell bernada jernih + bonus stick",
+      "harga_rp": 200000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-011",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Marching Bell",
+      "varian_ukuran": "SD",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 set marching bell bernada jernih + bonus stick",
+      "harga_rp": 300000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-012",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Marching Bell",
+      "varian_ukuran": "SMP",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 set marching bell bernada jernih + bonus stick",
+      "harga_rp": 320000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-013",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Marching Bell",
+      "varian_ukuran": "SMA",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 set marching bell bernada jernih + bonus stick",
+      "harga_rp": 350000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-014",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Marching Bell",
+      "varian_ukuran": "Jumbo",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 set marching bell ukuran jumbo + bonus stick",
+      "harga_rp": 550000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-015",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Tenor Drum",
+      "varian_ukuran": "SD (12 inch)",
+      "pilihan_warna": "Hitam, Merah, Oranye, Biru, Putih",
+      "kelengkapan_spesifikasi": "Tenor drum dengan ring chrome tebal dan lug aluminium tebal",
+      "harga_rp": 380000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-016",
+      "kategori_produk": "Alat Musik Perkusi",
+      "nama_produk": "Tenor Drum",
+      "varian_ukuran": "SMP/SMA (14 inch)",
+      "pilihan_warna": "Hitam, Merah, Oranye, Biru, Putih",
+      "kelengkapan_spesifikasi": "Tenor drum dengan ring chrome tebal dan lug aluminium tebal",
+      "harga_rp": 435000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-017",
+      "kategori_produk": "Alat Musik Tiup",
+      "nama_produk": "Trumpet",
+      "varian_ukuran": "Standar",
+      "pilihan_warna": "Gold / Brass",
+      "kelengkapan_spesifikasi": "1 pcs trumpet, sikat, tas tebal, sarung tangan, kain lap, mouthpiece",
+      "harga_rp": 1800000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Benston Music (Import)"
+    },
+    {
+      "kode_sku": "MP-CAT-018",
+      "kategori_produk": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Stick Mayoret",
+      "varian_ukuran": "TK (90 cm)",
+      "pilihan_warna": "Merah, Kuning, Hitam, Ungu, Hijau, Biru",
+      "kelengkapan_spesifikasi": "1 pcs tongkat mayoret untuk memimpin aba-aba",
+      "harga_rp": 180000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-019",
+      "kategori_produk": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Stick Mayoret",
+      "varian_ukuran": "SD (120 cm)",
+      "pilihan_warna": "Merah, Kuning, Hitam, Ungu, Hijau, Biru",
+      "kelengkapan_spesifikasi": "1 pcs tongkat mayoret untuk memimpin aba-aba",
+      "harga_rp": 240000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-020",
+      "kategori_produk": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Stick Mayoret",
+      "varian_ukuran": "SMP (135 cm)",
+      "pilihan_warna": "Merah, Kuning, Hitam, Ungu, Hijau, Biru",
+      "kelengkapan_spesifikasi": "1 pcs tongkat mayoret untuk memimpin aba-aba",
+      "harga_rp": 250000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-021",
+      "kategori_produk": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Stick Mayoret",
+      "varian_ukuran": "SMA/Dewasa (150 cm)",
+      "pilihan_warna": "Merah, Kuning, Hitam, Ungu, Hijau, Biru",
+      "kelengkapan_spesifikasi": "1 pcs tongkat mayoret untuk memimpin aba-aba",
+      "harga_rp": 270000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-022",
+      "kategori_produk": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Bendera Color Guard",
+      "varian_ukuran": "TK (60x100 cm, tiang 90 cm)",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "Bendera dekoratif koreografi pertunjukan + tiang 90 cm",
+      "harga_rp": 50000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-023",
+      "kategori_produk": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Bendera Color Guard",
+      "varian_ukuran": "SD (80x120 cm, tiang 120 cm)",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "Bendera dekoratif koreografi pertunjukan + tiang 120 cm",
+      "harga_rp": 60000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-024",
+      "kategori_produk": "Atribut & Aksesori Mayoret",
+      "nama_produk": "Bendera Color Guard",
+      "varian_ukuran": "SMP/SMA (85x135 cm, tiang 150 cm)",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "Bendera dekoratif koreografi pertunjukan + tiang 150 cm",
+      "harga_rp": 70000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Standar Katalog"
+    },
+    {
+      "kode_sku": "MP-CAT-025",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Maskot Drumband",
+      "varian_ukuran": "TK-SD (Kecil)",
+      "pilihan_warna": "Macan, Elang, Walrus/Singa Laut",
+      "kelengkapan_spesifikasi": "Kostum/kepala maskot drumband ukuran kecil (TK-SD)",
+      "harga_rp": 1750000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Custom"
+    },
+    {
+      "kode_sku": "MP-CAT-026",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Maskot Drumband",
+      "varian_ukuran": "SMP (Tanggung)",
+      "pilihan_warna": "Macan, Elang, Walrus/Singa Laut",
+      "kelengkapan_spesifikasi": "Kostum/kepala maskot drumband ukuran tanggung (SMP)",
+      "harga_rp": 2300000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Custom"
+    },
+    {
+      "kode_sku": "MP-CAT-027",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Maskot Drumband",
+      "varian_ukuran": "SMA (Dewasa/Besar)",
+      "pilihan_warna": "Macan, Elang, Walrus/Singa Laut",
+      "kelengkapan_spesifikasi": "Kostum/kepala maskot drumband ukuran dewasa/besar (SMA)",
+      "harga_rp": 3000000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Custom"
+    },
+    {
+      "kode_sku": "MP-CAT-028",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Sepatu Drumband",
+      "varian_ukuran": "Ukuran 28",
+      "pilihan_warna": "Putih, Hitam",
+      "kelengkapan_spesifikasi": "Sepatu pasukan drumband ukuran 28",
+      "harga_rp": 75000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-029",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Sepatu Drumband",
+      "varian_ukuran": "Ukuran 29",
+      "pilihan_warna": "Putih, Hitam",
+      "kelengkapan_spesifikasi": "Sepatu pasukan drumband ukuran 29",
+      "harga_rp": 77000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-030",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Sepatu Drumband",
+      "varian_ukuran": "Ukuran 30",
+      "pilihan_warna": "Putih, Hitam",
+      "kelengkapan_spesifikasi": "Sepatu pasukan drumband ukuran 30",
+      "harga_rp": 79000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-031",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Sepatu Drumband",
+      "varian_ukuran": "Ukuran 33",
+      "pilihan_warna": "Putih, Hitam",
+      "kelengkapan_spesifikasi": "Sepatu pasukan drumband ukuran 33",
+      "harga_rp": 81000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-032",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Sepatu Drumband",
+      "varian_ukuran": "Ukuran 38",
+      "pilihan_warna": "Putih, Hitam",
+      "kelengkapan_spesifikasi": "Sepatu pasukan drumband ukuran 38",
+      "harga_rp": 87000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal"
+    },
+    {
+      "kode_sku": "MP-CAT-033",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Seragam Drumband",
+      "varian_ukuran": "TK",
+      "pilihan_warna": "Custom (Drill/American/Japan/Satin/Velvet/Mesh)",
+      "kelengkapan_spesifikasi": "Celana + Baju seragam drumband ukuran TK",
+      "harga_rp": 168000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-034",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Seragam Drumband",
+      "varian_ukuran": "SD",
+      "pilihan_warna": "Custom (Drill/American/Japan/Satin/Velvet/Mesh)",
+      "kelengkapan_spesifikasi": "Celana + Baju seragam drumband ukuran SD",
+      "harga_rp": 177000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-035",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Seragam Drumband",
+      "varian_ukuran": "SMP",
+      "pilihan_warna": "Custom (Drill/American/Japan/Satin/Velvet/Mesh)",
+      "kelengkapan_spesifikasi": "Celana + Baju seragam drumband ukuran SMP",
+      "harga_rp": 189000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-036",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Seragam Drumband",
+      "varian_ukuran": "SMA",
+      "pilihan_warna": "Custom (Drill/American/Japan/Satin/Velvet/Mesh)",
+      "kelengkapan_spesifikasi": "Celana + Baju seragam drumband ukuran SMA",
+      "harga_rp": 194000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-037",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Seragam Drumband",
+      "varian_ukuran": "Dewasa",
+      "pilihan_warna": "Custom (Drill/American/Japan/Satin/Velvet/Mesh)",
+      "kelengkapan_spesifikasi": "Celana + Baju seragam drumband ukuran Dewasa",
+      "harga_rp": 215000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-038",
+      "kategori_produk": "Kostum & Atribut Tim",
+      "nama_produk": "Topi Drumband",
+      "varian_ukuran": "All Ukuran (TK-Dewasa)",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "Topi/Shako drumband sudah termasuk bulu (semua ukuran TK, SD, SMP, SMA, Dewasa)",
+      "harga_rp": 48000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Lokal Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-039",
+      "kategori_produk": "Paket Produk",
+      "nama_produk": "Paket Alat Drumband - Paket Hemat",
+      "varian_ukuran": "TK/SD/SMP/SMA/Umum",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "Snare drum 12\", Tenor drum 12\", Bass drum 16\" & 20\", Trio tom 8\"/10\"/12\", Kuartom 8\"/10\"/12\"/13\", Marching bell, Cymbal 12\", Stick mayoret",
+      "harga_rp": 15000000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Paket Lengkap"
+    },
+    {
+      "kode_sku": "MP-CAT-040",
+      "kategori_produk": "Paket Produk",
+      "nama_produk": "Paket Alat Drumband - Best Seller",
+      "varian_ukuran": "TK/SD/SMP/SMA/Umum",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "Snare drum 12\", Tenor drum 12\", Bass drum 16\"/18\"/20\", Trio tom 8\"/10\"/12\", Kuartom 8\"/10\"/12\"/13\", Marching bell, Cymbal 12\", Stick mayoret",
+      "harga_rp": 18000000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Paket Lengkap"
+    },
+    {
+      "kode_sku": "MP-CAT-041",
+      "kategori_produk": "Paket Produk",
+      "nama_produk": "Paket Alat Drumband - Paket Premium",
+      "varian_ukuran": "TK/SD/SMP/SMA/Umum",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "Snare drum 12\", Tenor drum 12\", Bass drum 16\"/18\"/20\", Trio tom 8\"/10\"/12\", Kuartom 8\"/10\"/12\"/13\", Marching bell, Cymbal 12\", Stick mayoret, Pianika, Bendera",
+      "harga_rp": 21000000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Paket Lengkap"
+    },
+    {
+      "kode_sku": "MP-CAT-042",
+      "kategori_produk": "Paket Produk",
+      "nama_produk": "Paket Seragam Drumband",
+      "varian_ukuran": "TK",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "1 set lengkap: Celana, Baju, Topi, Sepatu ukuran TK",
+      "harga_rp": 250000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Paket Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-043",
+      "kategori_produk": "Paket Produk",
+      "nama_produk": "Paket Seragam Drumband",
+      "varian_ukuran": "SD",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "1 set lengkap: Celana, Baju, Topi, Sepatu ukuran SD",
+      "harga_rp": 280000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Paket Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-044",
+      "kategori_produk": "Paket Produk",
+      "nama_produk": "Paket Seragam Drumband",
+      "varian_ukuran": "SMP",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "1 set lengkap: Celana, Baju, Topi, Sepatu ukuran SMP",
+      "harga_rp": 300000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Paket Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-045",
+      "kategori_produk": "Paket Produk",
+      "nama_produk": "Paket Seragam Drumband",
+      "varian_ukuran": "SMA",
+      "pilihan_warna": "Custom",
+      "kelengkapan_spesifikasi": "1 set lengkap: Celana, Baju, Topi, Sepatu ukuran SMA",
+      "harga_rp": 330000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Paket Konveksi"
+    },
+    {
+      "kode_sku": "MP-CAT-046",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Baut Drum",
+      "varian_ukuran": "M6 5 cm",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs baut drum ukuran M6 5 cm",
+      "harga_rp": 2600,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-047",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Baut Drum",
+      "varian_ukuran": "M5 5 cm",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs baut drum ukuran M5 5 cm",
+      "harga_rp": 2800,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-048",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Drum Head",
+      "varian_ukuran": "6 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs membran drum head ukuran 6 inch",
+      "harga_rp": 50000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-049",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Drum Head",
+      "varian_ukuran": "8 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs membran drum head ukuran 8 inch",
+      "harga_rp": 60000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-050",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Drum Head",
+      "varian_ukuran": "10 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs membran drum head ukuran 10 inch",
+      "harga_rp": 65000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-051",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Drum Head",
+      "varian_ukuran": "12 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs membran drum head ukuran 12 inch",
+      "harga_rp": 70000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-052",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Drum Head",
+      "varian_ukuran": "13 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs membran drum head ukuran 13 inch",
+      "harga_rp": 75000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-053",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Drum Head",
+      "varian_ukuran": "16 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs membran drum head ukuran 16 inch",
+      "harga_rp": 90000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-054",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Harness",
+      "varian_ukuran": "TK",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs harness penyangga drum ukuran TK",
+      "harga_rp": 185000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-055",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Harness",
+      "varian_ukuran": "SD",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs harness penyangga drum ukuran SD",
+      "harga_rp": 190000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-056",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Harness",
+      "varian_ukuran": "SMP",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs harness penyangga drum ukuran SMP",
+      "harga_rp": 210000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-057",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Harness",
+      "varian_ukuran": "SMA",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs harness penyangga drum ukuran SMA",
+      "harga_rp": 220000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-058",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Ring Drum",
+      "varian_ukuran": "6 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs ring drum ukuran 6 inch",
+      "harga_rp": 33000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-059",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Ring Drum",
+      "varian_ukuran": "8 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs ring drum ukuran 8 inch",
+      "harga_rp": 26000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-060",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Ring Drum",
+      "varian_ukuran": "10 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs ring drum ukuran 10 inch",
+      "harga_rp": 38000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-061",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Snappy Snare",
+      "varian_ukuran": "10 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs kawat snappy snare ukuran 10 inch",
+      "harga_rp": 13000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-062",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Snappy Snare",
+      "varian_ukuran": "12 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs kawat snappy snare ukuran 12 inch",
+      "harga_rp": 14000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-063",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Snappy Snare",
+      "varian_ukuran": "13 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs kawat snappy snare ukuran 13 inch",
+      "harga_rp": 15000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-064",
+      "kategori_produk": "Sparepart",
+      "nama_produk": "Snappy Snare",
+      "varian_ukuran": "14 inch",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "1 pcs kawat snappy snare ukuran 14 inch",
+      "harga_rp": 16000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Sparepart"
+    },
+    {
+      "kode_sku": "MP-CAT-065",
+      "kategori_produk": "Stik & Pemukul",
+      "nama_produk": "Stick Bass Drum",
+      "varian_ukuran": "Kayu",
+      "pilihan_warna": "Natural Kayu",
+      "kelengkapan_spesifikasi": "1 pasang/pcs stick bass drum bahan kayu",
+      "harga_rp": 39000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Aksesoris"
+    },
+    {
+      "kode_sku": "MP-CAT-066",
+      "kategori_produk": "Stik & Pemukul",
+      "nama_produk": "Stick Bass Drum",
+      "varian_ukuran": "Aluminium",
+      "pilihan_warna": "Silver / Aluminium",
+      "kelengkapan_spesifikasi": "1 pasang/pcs stick bass drum bahan aluminium",
+      "harga_rp": 49000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Aksesoris"
+    },
+    {
+      "kode_sku": "MP-CAT-067",
+      "kategori_produk": "Stik & Pemukul",
+      "nama_produk": "Stick Drumband",
+      "varian_ukuran": "Standar",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "Stick pemukul drumband standar",
+      "harga_rp": 12500,
+      "status_harga": "Tersedia",
+      "merek_asal": "Aksesoris"
+    },
+    {
+      "kode_sku": "MP-CAT-068",
+      "kategori_produk": "Stik & Pemukul",
+      "nama_produk": "Stick Marching Bell",
+      "varian_ukuran": "Standar",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "Stick pemukul marching bell",
+      "harga_rp": 10000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Aksesoris"
+    },
+    {
+      "kode_sku": "MP-CAT-069",
+      "kategori_produk": "Stik & Pemukul",
+      "nama_produk": "Stick Tenor",
+      "varian_ukuran": "Standar",
+      "pilihan_warna": "Standar",
+      "kelengkapan_spesifikasi": "Stick pemukul tenor drum",
+      "harga_rp": 20000,
+      "status_harga": "Tersedia",
+      "merek_asal": "Aksesoris"
+    }
+  ]
+}
