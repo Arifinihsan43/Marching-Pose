@@ -1,0 +1,70 @@
+kode_sku,kategori_produk,nama_produk,varian_ukuran,pilihan_warna,kelengkapan_spesifikasi,harga_rp,status_harga,merek_asal
+MP-CAT-001,Alat Musik Melodis,Pianika,Standar,Standar,"Pianika, 2 mouthpiece (panjang & pendek), selang putih, buku panduan, tas/softcase, tali panjang pundak",150000,Tersedia,Standar Katalog
+MP-CAT-002,Alat Musik Perkusi,Bass Drum,14 inch,"Hitam, Merah, Oranye, Biru, Putih","1 bass drum body triplek, 2 sabuk/pengait, 1 pasang stik; cocok drumband & supporter",320000,Tersedia,Lokal
+MP-CAT-003,Alat Musik Perkusi,Bass Drum,16 inch,"Hitam, Merah, Oranye, Biru, Putih","1 bass drum body triplek, 2 sabuk/pengait, 1 pasang stik; cocok drumband & supporter",340000,Tersedia,Lokal
+MP-CAT-004,Alat Musik Perkusi,Bass Drum,18 inch,"Hitam, Merah, Oranye, Biru, Putih","1 bass drum body triplek, 2 sabuk/pengait, 1 pasang stik; cocok drumband & supporter",365000,Tersedia,Lokal
+MP-CAT-005,Alat Musik Perkusi,Cymbals,10 inch,Logam / Brass,"1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",275000,Tersedia,Import Quality
+MP-CAT-006,Alat Musik Perkusi,Cymbals,12 inch,Logam / Brass,"1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",290000,Tersedia,Import Quality
+MP-CAT-007,Alat Musik Perkusi,Cymbals,14 inch,Logam / Brass,"1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",330000,Tersedia,Import Quality
+MP-CAT-008,Alat Musik Perkusi,Cymbals,16 inch,Logam / Brass,"1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",390000,Tersedia,Import Quality
+MP-CAT-009,Alat Musik Perkusi,Cymbals,18 inch,Logam / Brass,"1 set (sepasang) cymbal + strap; bahan alloy/logam paduan, tebal 1,2 mm",,Konfirmasi Owner,Import Quality
+MP-CAT-010,Alat Musik Perkusi,Marching Bell,TK,Standar,1 set marching bell bernada jernih + bonus stick,200000,Tersedia,Standar Katalog
+MP-CAT-011,Alat Musik Perkusi,Marching Bell,SD,Standar,1 set marching bell bernada jernih + bonus stick,300000,Tersedia,Standar Katalog
+MP-CAT-012,Alat Musik Perkusi,Marching Bell,SMP,Standar,1 set marching bell bernada jernih + bonus stick,320000,Tersedia,Standar Katalog
+MP-CAT-013,Alat Musik Perkusi,Marching Bell,SMA,Standar,1 set marching bell bernada jernih + bonus stick,350000,Tersedia,Standar Katalog
+MP-CAT-014,Alat Musik Perkusi,Marching Bell,Jumbo,Standar,1 set marching bell ukuran jumbo + bonus stick,550000,Tersedia,Standar Katalog
+MP-CAT-015,Alat Musik Perkusi,Tenor Drum,SD (12 inch),"Hitam, Merah, Oranye, Biru, Putih",Tenor drum dengan ring chrome tebal dan lug aluminium tebal,380000,Tersedia,Lokal
+MP-CAT-016,Alat Musik Perkusi,Tenor Drum,SMP/SMA (14 inch),"Hitam, Merah, Oranye, Biru, Putih",Tenor drum dengan ring chrome tebal dan lug aluminium tebal,435000,Tersedia,Lokal
+MP-CAT-017,Alat Musik Tiup,Trumpet,Standar,Gold / Brass,"1 pcs trumpet, sikat, tas tebal, sarung tangan, kain lap, mouthpiece",1800000,Tersedia,Benston Music (Import)
+MP-CAT-018,Atribut & Aksesori Mayoret,Stick Mayoret,TK (90 cm),"Merah, Kuning, Hitam, Ungu, Hijau, Biru",1 pcs tongkat mayoret untuk memimpin aba-aba,180000,Tersedia,Standar Katalog
+MP-CAT-019,Atribut & Aksesori Mayoret,Stick Mayoret,SD (120 cm),"Merah, Kuning, Hitam, Ungu, Hijau, Biru",1 pcs tongkat mayoret untuk memimpin aba-aba,240000,Tersedia,Standar Katalog
+MP-CAT-020,Atribut & Aksesori Mayoret,Stick Mayoret,SMP (135 cm),"Merah, Kuning, Hitam, Ungu, Hijau, Biru",1 pcs tongkat mayoret untuk memimpin aba-aba,250000,Tersedia,Standar Katalog
+MP-CAT-021,Atribut & Aksesori Mayoret,Stick Mayoret,SMA/Dewasa (150 cm),"Merah, Kuning, Hitam, Ungu, Hijau, Biru",1 pcs tongkat mayoret untuk memimpin aba-aba,270000,Tersedia,Standar Katalog
+MP-CAT-022,Atribut & Aksesori Mayoret,Bendera Color Guard,"TK (60x100 cm, tiang 90 cm)",Custom,Bendera dekoratif koreografi pertunjukan + tiang 90 cm,50000,Tersedia,Standar Katalog
+MP-CAT-023,Atribut & Aksesori Mayoret,Bendera Color Guard,"SD (80x120 cm, tiang 120 cm)",Custom,Bendera dekoratif koreografi pertunjukan + tiang 120 cm,60000,Tersedia,Standar Katalog
+MP-CAT-024,Atribut & Aksesori Mayoret,Bendera Color Guard,"SMP/SMA (85x135 cm, tiang 150 cm)",Custom,Bendera dekoratif koreografi pertunjukan + tiang 150 cm,70000,Tersedia,Standar Katalog
+MP-CAT-025,Kostum & Atribut Tim,Maskot Drumband,TK-SD (Kecil),"Macan, Elang, Walrus/Singa Laut",Kostum/kepala maskot drumband ukuran kecil (TK-SD),1750000,Tersedia,Lokal Custom
+MP-CAT-026,Kostum & Atribut Tim,Maskot Drumband,SMP (Tanggung),"Macan, Elang, Walrus/Singa Laut",Kostum/kepala maskot drumband ukuran tanggung (SMP),2300000,Tersedia,Lokal Custom
+MP-CAT-027,Kostum & Atribut Tim,Maskot Drumband,SMA (Dewasa/Besar),"Macan, Elang, Walrus/Singa Laut",Kostum/kepala maskot drumband ukuran dewasa/besar (SMA),3000000,Tersedia,Lokal Custom
+MP-CAT-028,Kostum & Atribut Tim,Sepatu Drumband,Ukuran 28,"Putih, Hitam",Sepatu pasukan drumband ukuran 28,75000,Tersedia,Lokal
+MP-CAT-029,Kostum & Atribut Tim,Sepatu Drumband,Ukuran 29,"Putih, Hitam",Sepatu pasukan drumband ukuran 29,77000,Tersedia,Lokal
+MP-CAT-030,Kostum & Atribut Tim,Sepatu Drumband,Ukuran 30,"Putih, Hitam",Sepatu pasukan drumband ukuran 30,79000,Tersedia,Lokal
+MP-CAT-031,Kostum & Atribut Tim,Sepatu Drumband,Ukuran 33,"Putih, Hitam",Sepatu pasukan drumband ukuran 33,81000,Tersedia,Lokal
+MP-CAT-032,Kostum & Atribut Tim,Sepatu Drumband,Ukuran 38,"Putih, Hitam",Sepatu pasukan drumband ukuran 38,87000,Tersedia,Lokal
+MP-CAT-033,Kostum & Atribut Tim,Seragam Drumband,TK,Custom (Drill/American/Japan/Satin/Velvet/Mesh),Celana + Baju seragam drumband ukuran TK,168000,Tersedia,Lokal Konveksi
+MP-CAT-034,Kostum & Atribut Tim,Seragam Drumband,SD,Custom (Drill/American/Japan/Satin/Velvet/Mesh),Celana + Baju seragam drumband ukuran SD,177000,Tersedia,Lokal Konveksi
+MP-CAT-035,Kostum & Atribut Tim,Seragam Drumband,SMP,Custom (Drill/American/Japan/Satin/Velvet/Mesh),Celana + Baju seragam drumband ukuran SMP,189000,Tersedia,Lokal Konveksi
+MP-CAT-036,Kostum & Atribut Tim,Seragam Drumband,SMA,Custom (Drill/American/Japan/Satin/Velvet/Mesh),Celana + Baju seragam drumband ukuran SMA,194000,Tersedia,Lokal Konveksi
+MP-CAT-037,Kostum & Atribut Tim,Seragam Drumband,Dewasa,Custom (Drill/American/Japan/Satin/Velvet/Mesh),Celana + Baju seragam drumband ukuran Dewasa,215000,Tersedia,Lokal Konveksi
+MP-CAT-038,Kostum & Atribut Tim,Topi Drumband,All Ukuran (TK-Dewasa),Custom,"Topi/Shako drumband sudah termasuk bulu (semua ukuran TK, SD, SMP, SMA, Dewasa)",48000,Tersedia,Lokal Konveksi
+MP-CAT-039,Paket Produk,Paket Alat Drumband - Paket Hemat,TK/SD/SMP/SMA/Umum,Custom,"Snare drum 12"", Tenor drum 12"", Bass drum 16"" & 20"", Trio tom 8""/10""/12"", Kuartom 8""/10""/12""/13"", Marching bell, Cymbal 12"", Stick mayoret",15000000,Tersedia,Paket Lengkap
+MP-CAT-040,Paket Produk,Paket Alat Drumband - Best Seller,TK/SD/SMP/SMA/Umum,Custom,"Snare drum 12"", Tenor drum 12"", Bass drum 16""/18""/20"", Trio tom 8""/10""/12"", Kuartom 8""/10""/12""/13"", Marching bell, Cymbal 12"", Stick mayoret",18000000,Tersedia,Paket Lengkap
+MP-CAT-041,Paket Produk,Paket Alat Drumband - Paket Premium,TK/SD/SMP/SMA/Umum,Custom,"Snare drum 12"", Tenor drum 12"", Bass drum 16""/18""/20"", Trio tom 8""/10""/12"", Kuartom 8""/10""/12""/13"", Marching bell, Cymbal 12"", Stick mayoret, Pianika, Bendera",21000000,Tersedia,Paket Lengkap
+MP-CAT-042,Paket Produk,Paket Seragam Drumband,TK,Custom,"1 set lengkap: Celana, Baju, Topi, Sepatu ukuran TK",250000,Tersedia,Paket Konveksi
+MP-CAT-043,Paket Produk,Paket Seragam Drumband,SD,Custom,"1 set lengkap: Celana, Baju, Topi, Sepatu ukuran SD",280000,Tersedia,Paket Konveksi
+MP-CAT-044,Paket Produk,Paket Seragam Drumband,SMP,Custom,"1 set lengkap: Celana, Baju, Topi, Sepatu ukuran SMP",300000,Tersedia,Paket Konveksi
+MP-CAT-045,Paket Produk,Paket Seragam Drumband,SMA,Custom,"1 set lengkap: Celana, Baju, Topi, Sepatu ukuran SMA",330000,Tersedia,Paket Konveksi
+MP-CAT-046,Sparepart,Baut Drum,M6 5 cm,Standar,1 pcs baut drum ukuran M6 5 cm,2600,Tersedia,Sparepart
+MP-CAT-047,Sparepart,Baut Drum,M5 5 cm,Standar,1 pcs baut drum ukuran M5 5 cm,2800,Tersedia,Sparepart
+MP-CAT-048,Sparepart,Drum Head,6 inch,Standar,1 pcs membran drum head ukuran 6 inch,50000,Tersedia,Sparepart
+MP-CAT-049,Sparepart,Drum Head,8 inch,Standar,1 pcs membran drum head ukuran 8 inch,60000,Tersedia,Sparepart
+MP-CAT-050,Sparepart,Drum Head,10 inch,Standar,1 pcs membran drum head ukuran 10 inch,65000,Tersedia,Sparepart
+MP-CAT-051,Sparepart,Drum Head,12 inch,Standar,1 pcs membran drum head ukuran 12 inch,70000,Tersedia,Sparepart
+MP-CAT-052,Sparepart,Drum Head,13 inch,Standar,1 pcs membran drum head ukuran 13 inch,75000,Tersedia,Sparepart
+MP-CAT-053,Sparepart,Drum Head,16 inch,Standar,1 pcs membran drum head ukuran 16 inch,90000,Tersedia,Sparepart
+MP-CAT-054,Sparepart,Harness,TK,Standar,1 pcs harness penyangga drum ukuran TK,185000,Tersedia,Sparepart
+MP-CAT-055,Sparepart,Harness,SD,Standar,1 pcs harness penyangga drum ukuran SD,190000,Tersedia,Sparepart
+MP-CAT-056,Sparepart,Harness,SMP,Standar,1 pcs harness penyangga drum ukuran SMP,210000,Tersedia,Sparepart
+MP-CAT-057,Sparepart,Harness,SMA,Standar,1 pcs harness penyangga drum ukuran SMA,220000,Tersedia,Sparepart
+MP-CAT-058,Sparepart,Ring Drum,6 inch,Standar,1 pcs ring drum ukuran 6 inch,33000,Tersedia,Sparepart
+MP-CAT-059,Sparepart,Ring Drum,8 inch,Standar,1 pcs ring drum ukuran 8 inch,26000,Tersedia,Sparepart
+MP-CAT-060,Sparepart,Ring Drum,10 inch,Standar,1 pcs ring drum ukuran 10 inch,38000,Tersedia,Sparepart
+MP-CAT-061,Sparepart,Snappy Snare,10 inch,Standar,1 pcs kawat snappy snare ukuran 10 inch,13000,Tersedia,Sparepart
+MP-CAT-062,Sparepart,Snappy Snare,12 inch,Standar,1 pcs kawat snappy snare ukuran 12 inch,14000,Tersedia,Sparepart
+MP-CAT-063,Sparepart,Snappy Snare,13 inch,Standar,1 pcs kawat snappy snare ukuran 13 inch,15000,Tersedia,Sparepart
+MP-CAT-064,Sparepart,Snappy Snare,14 inch,Standar,1 pcs kawat snappy snare ukuran 14 inch,16000,Tersedia,Sparepart
+MP-CAT-065,Stik & Pemukul,Stick Bass Drum,Kayu,Natural Kayu,1 pasang/pcs stick bass drum bahan kayu,39000,Tersedia,Aksesoris
+MP-CAT-066,Stik & Pemukul,Stick Bass Drum,Aluminium,Silver / Aluminium,1 pasang/pcs stick bass drum bahan aluminium,49000,Tersedia,Aksesoris
+MP-CAT-067,Stik & Pemukul,Stick Drumband,Standar,Standar,Stick pemukul drumband standar,12500,Tersedia,Aksesoris
+MP-CAT-068,Stik & Pemukul,Stick Marching Bell,Standar,Standar,Stick pemukul marching bell,10000,Tersedia,Aksesoris
+MP-CAT-069,Stik & Pemukul,Stick Tenor,Standar,Standar,Stick pemukul tenor drum,20000,Tersedia,Aksesoris
