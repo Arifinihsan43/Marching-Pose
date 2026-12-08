@@ -89,10 +89,9 @@ export default function App() {
     return (
       <CustomerDashboard
         customer={currentUser || undefined}
-        onBackToStore={() => handleNavigate('landing')}
         onLogout={() => {
           handleLogout();
-          handleNavigate('landing');
+          handleNavigate('login');
         }}
       />
     );

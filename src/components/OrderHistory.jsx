@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Check,
   ChevronRight,
+  Clock,
   FileText,
   Package,
   Repeat2,
@@ -18,22 +19,27 @@ const FILTERS = ['Semua Transaksi', 'Sewa', 'Pembelian', 'Sedang Diproses'];
 const formatRupiah = (amount) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
 
-export default function OrderHistory({ onRepeatOrder }) {
+export default function OrderHistory({ orders = CUSTOMER_ORDERS, onRepeatOrder }) {
   const [activeFilter, setActiveFilter] = useState(FILTERS[0]);
   const [search, setSearch] = useState('');
 
+  const completedCount = orders.filter((order) => order.statusType === 'complete').length;
+  const inProgressCount = orders.filter(
+    (order) => order.statusType === 'progress' || order.statusType === 'pending'
+  ).length;
+
   const visibleOrders = useMemo(
     () =>
-      CUSTOMER_ORDERS.filter((order) => {
+      orders.filter((order) => {
         const matchesFilter =
           activeFilter === 'Semua Transaksi' ||
           (activeFilter === 'Sedang Diproses'
-            ? order.statusType === 'progress'
+            ? order.statusType === 'progress' || order.statusType === 'pending'
             : order.category === activeFilter);
         const searchableText = `${order.id} ${order.title} ${order.school}`.toLowerCase();
         return matchesFilter && searchableText.includes(search.toLowerCase());
       }),
-    [activeFilter, search]
+    [orders, activeFilter, search]
   );
 
   return (
@@ -64,9 +70,9 @@ export default function OrderHistory({ onRepeatOrder }) {
 
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            ['Total Transaksi', '3 transaksi'],
-            ['Pesanan Selesai', '2 pesanan'],
-            ['Sedang Diproses', '1 pesanan'],
+            ['Total Transaksi', `${orders.length} transaksi`],
+            ['Pesanan Selesai', `${completedCount} pesanan`],
+            ['Sedang Diproses', `${inProgressCount} pesanan`],
             ['Instrumen Terdata', '32 unit'],
           ].map(([label, value]) => (
             <div key={label} className="rounded-xl border border-slate-100 bg-[#f8faff] p-3">
@@ -111,10 +117,15 @@ export default function OrderHistory({ onRepeatOrder }) {
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-1 text-[9px] font-extrabold ${
-                      order.statusType === 'complete' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                      order.statusType === 'complete'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : order.statusType === 'pending'
+                          ? 'border border-amber-200 bg-amber-50 text-amber-800'
+                          : 'bg-amber-50 text-amber-700'
                     }`}
                   >
                     {order.statusType === 'complete' && <Check className="mr-1 inline h-3 w-3" />}
+                    {order.statusType === 'pending' && <Clock className="mr-1 inline h-3 w-3" />}
                     {order.status}
                   </span>
                 </div>
@@ -137,8 +148,22 @@ export default function OrderHistory({ onRepeatOrder }) {
                   </div>
                   <div className="flex flex-row items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:flex-col sm:items-stretch sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
                     <div className="sm:text-right">
-                      <p className="text-[8px] font-bold uppercase tracking-wider text-slate-400">Total Transaksi</p>
-                      <p className="mt-0.5 text-sm font-black text-navy-900">{formatRupiah(order.total)}</p>
+                      <p className="text-[8px] font-bold uppercase tracking-wider text-slate-400">
+                        {order.total > 0 ? 'Biaya Full' : 'Total Transaksi'}
+                      </p>
+                      <p className="mt-0.5 text-sm font-black text-navy-900">
+                        {order.total > 0 ? formatRupiah(order.total) : 'Menunggu Penawaran'}
+                      </p>
+                      {order.dpAmount > 0 && order.paymentPlan === 'dp' && (
+                        <p className="mt-0.5 text-[9px] font-bold text-[#996515]">
+                          DP 50%: {formatRupiah(order.dpAmount)}
+                        </p>
+                      )}
+                      {order.paymentMethod && (
+                        <p className="mt-0.5 text-[8px] font-semibold text-slate-500">
+                          Via {order.paymentMethod}
+                        </p>
+                      )}
                     </div>
                     <button
                       type="button"

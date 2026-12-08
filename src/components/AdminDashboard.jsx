@@ -169,9 +169,9 @@ export default function AdminDashboard({ onNavigate, onLockPanel }) {
       
       {/* 1. TOP NAVBAR */}
       <header className="sticky top-0 z-30 py-3.5 px-6 sm:px-10 md:px-14 flex items-center justify-between border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-        {/* Left: Kembali ke Beranda */}
+        {/* Left: Kembali ke Login / Register */}
         <button
-          onClick={() => onNavigate('landing')}
+          onClick={() => onNavigate('login')}
           className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white rounded-xl border border-slate-200 shadow-2xs text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-slate-500" />

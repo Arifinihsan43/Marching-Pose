@@ -36,7 +36,7 @@ export default function Footer({ onOpenWhatsAppModal }) {
                   Marching Pose
                 </span>
                 <span className="block text-xs font-semibold text-amber-600 tracking-wider uppercase">
-                  &amp; Kostum Yogyakarta
+                  Drumband &amp; Kostum Yogyakarta
                 </span>
               </div>
             </div>

@@ -352,7 +352,7 @@ export const WORKSHOP_INFO = {
   phone: '+62 812-5131-6106',
   whatsappNumber: '6281251316106',
   email: 'info@marchingpose.com',
-  mapsEmbedUrl: 'https://maps.google.com/?q=-7.839832,110.364741',
+  mapsEmbedUrl: 'https://maps.app.goo.gl/M7oR3MT5PMLJx563A',
   lat: -7.839832,
   lng: 110.364741,
   landmarks: 'Selatan Kampus ISI Yogyakarta, 10 menit dari Malioboro / Pojok Beteng Kulon'

@@ -1,21 +1,10 @@
 import React from 'react';
 import { WORKSHOP_INFO } from '../data/mockData';
-import { MapPin, Clock, Phone, MessageCircle, Navigation, ExternalLink } from 'lucide-react';
+import { MapPin, Clock, Phone, Navigation, ExternalLink } from 'lucide-react';
 
-export default function WorkshopLocation({ onOpenWhatsAppModal }) {
-  const openWhatsApp = () => {
-    if (onOpenWhatsAppModal) {
-      onOpenWhatsAppModal();
-    } else {
-      const msg = encodeURIComponent(
-        'Halo Marching Pose, saya ingin janjian jadwal fitting kostum & cek kondisi alat di workshop Bantul.'
-      );
-      window.open(`https://wa.me/${WORKSHOP_INFO.whatsappNumber}?text=${msg}`, '_blank');
-    }
-  };
-
+export default function WorkshopLocation() {
   const openGoogleMaps = () => {
-    window.open(WORKSHOP_INFO.mapsEmbedUrl, '_blank');
+    window.open(WORKSHOP_INFO.mapsEmbedUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -91,14 +80,6 @@ export default function WorkshopLocation({ onOpenWhatsAppModal }) {
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={openWhatsApp}
-                className="inline-flex items-center gap-2 bg-[#996515] hover:bg-[#805310] active:bg-[#6b440b] text-white font-bold text-xs sm:text-sm uppercase tracking-wider px-5 py-3 rounded-xl shadow-md transition-all duration-200"
-              >
-                <MessageCircle className="w-4 h-4 fill-white" />
-                <span>Tanya ke WhatsApp Kami</span>
-              </button>
-
               <button
                 onClick={openGoogleMaps}
                 className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-300/80 transition-all duration-200"
