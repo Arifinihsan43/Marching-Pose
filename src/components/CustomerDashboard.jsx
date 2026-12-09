@@ -217,7 +217,7 @@ export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onLogou
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f7fb] font-sans text-slate-800">
+    <div className="customer-dashboard min-h-screen bg-[#f5f7fb] font-sans text-slate-800">
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-slate-200 bg-white py-5 transition-all duration-300 lg:flex ${

@@ -14,7 +14,7 @@ import {
 
 const PROGRESS_STEPS = [
   {
-    label: 'Menunggu DP',
+    label: 'DP Diterima',
     state: 'complete',
     date: '10 Okt 2024 · 09:14 WIB',
     detail: 'DP 40% sebesar Rp 11.400.000 diterima dan pesanan dikonfirmasi.',
@@ -24,6 +24,12 @@ const PROGRESS_STEPS = [
     state: 'current',
     date: '14 Okt 2024 · 13:20 WIB',
     detail: 'Perakitan instrumen dan penjahitan seragam sedang berlangsung.',
+  },
+  {
+    label: 'Pelunasan',
+    state: 'upcoming',
+    date: 'Setelah produksi selesai',
+    detail: 'Sisa pembayaran dilunasi sebelum pesanan dikirim.',
   },
   {
     label: 'Siap Kirim',
@@ -101,14 +107,14 @@ export default function OrderTrackingPage() {
         </div>
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between text-[9px] font-bold">
-            <span className="text-slate-500">Progres keseluruhan</span>
-            <span className="text-gold-700">75% SELESAI</span>
+            <span className="text-slate-500">Progres produksi</span>
+            <span className="text-gold-700">75% PRODUKSI</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-slate-100">
             <div className="h-full rounded-full bg-gradient-to-r from-navy-800 via-blue-700 to-gold-500" style={{ width: `${progress}%` }} />
           </div>
         </div>
-        <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="customer-status-progress mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
           {PROGRESS_STEPS.map((step, index) => (
             <article
               key={step.label}

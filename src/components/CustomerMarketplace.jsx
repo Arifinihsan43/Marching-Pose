@@ -152,7 +152,7 @@ export default function CustomerMarketplace({
                     <h4 className="line-clamp-2 min-h-9 text-xs font-extrabold leading-relaxed text-navy-900">
                       {product.title}
                     </h4>
-                    <p className="mt-1.5 line-clamp-2 min-h-8 text-[9px] leading-relaxed text-slate-500">
+                    <p className="customer-product-description mt-1.5 line-clamp-2 min-h-8 text-[9px] leading-relaxed text-slate-500">
                       {product.desc}
                     </p>
                     <div className="mt-3 flex items-end justify-between gap-2">
