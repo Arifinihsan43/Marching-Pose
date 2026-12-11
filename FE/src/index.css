@@ -9,6 +9,76 @@
   }
 }
 
+.customer-dashboard [class~="text-[8px]"] {
+  font-size: 10px;
+}
+
+.customer-dashboard [class~="text-[9px]"] {
+  font-size: 11px;
+}
+
+.customer-dashboard [class~="text-[10px]"] {
+  font-size: 12px;
+}
+
+.customer-dashboard [class~="text-[11px]"] {
+  font-size: 13px;
+}
+
+.customer-dashboard [class~="text-xs"] {
+  font-size: calc(0.75rem + 2px);
+}
+
+.customer-dashboard [class~="text-sm"] {
+  font-size: calc(0.875rem + 2px);
+}
+
+.customer-dashboard [class~="text-base"] {
+  font-size: calc(1rem + 2px);
+}
+
+.customer-dashboard [class~="text-lg"] {
+  font-size: calc(1.125rem + 2px);
+}
+
+.customer-dashboard [class~="text-xl"] {
+  font-size: calc(1.25rem + 2px);
+}
+
+.customer-dashboard [class~="text-2xl"] {
+  font-size: calc(1.5rem + 2px);
+}
+
+@media (min-width: 640px) {
+  .customer-dashboard [class~="sm:text-base"] {
+    font-size: calc(1rem + 2px);
+  }
+
+  .customer-dashboard [class~="sm:text-lg"] {
+    font-size: calc(1.125rem + 2px);
+  }
+
+  .customer-dashboard [class~="sm:text-xl"] {
+    font-size: calc(1.25rem + 2px);
+  }
+}
+
+.customer-dashboard .customer-product-description {
+  font-size: 13px;
+}
+
+.customer-dashboard .customer-status-progress [class~="text-[8px]"] {
+  font-size: 12px;
+}
+
+.customer-dashboard .customer-status-progress [class~="text-[9px]"] {
+  font-size: 13px;
+}
+
+.customer-dashboard .customer-status-progress [class~="text-[11px]"] {
+  font-size: 15px;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

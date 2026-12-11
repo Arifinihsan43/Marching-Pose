@@ -1,22 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import {
   Bell,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   Headphones,
-  ArrowLeft,
   LogOut,
   MapPin,
+  Menu,
   PackageCheck,
   ShoppingBag,
+  ShoppingCart,
   Settings,
-  ShieldCheck,
-  UserRound,
+  X,
 } from 'lucide-react';
-import { CUSTOMER_PROFILE } from '../data/customerData';
+import { CUSTOMER_ORDERS, CUSTOMER_PROFILE } from '../data/customerData';
+import { PRODUCTS } from '../data/mockData';
+import { CUSTOMER_MARKETPLACE_PRODUCTS } from '../data/customerMarketplaceProducts';
 import CustomerMarketplace from './CustomerMarketplace';
 import OrderHistory from './OrderHistory';
+import OrderSummaryDrawer from './OrderSummaryDrawer';
 import OrderTrackingPage from './OrderTrackingPage';
 import ProfilePage from './ProfilePage';
+
+const MARKETPLACE_PRODUCTS = [...PRODUCTS, ...CUSTOMER_MARKETPLACE_PRODUCTS];
 
 const CUSTOMER_NAVIGATION = [
   { id: 'marketplace', label: 'Marketplace Produk', icon: ShoppingBag },
@@ -30,9 +37,10 @@ const getPageFromHash = () => {
   return CUSTOMER_NAVIGATION.some((page) => page.id === pageId) ? pageId : 'history';
 };
 
-export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onBackToStore, onLogout }) {
+export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onLogout }) {
   const [activePage, setActivePage] = useState(getPageFromHash);
   const [notice, setNotice] = useState('');
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [profile, setProfile] = useState({
     ...CUSTOMER_PROFILE,
     ...customer,
@@ -40,6 +48,104 @@ export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onBackT
     whatsapp: customer.whatsapp || customer.phone || CUSTOMER_PROFILE.whatsapp,
   });
   const [deliveryAddress, setDeliveryAddress] = useState(profile.address);
+  const [cart, setCart] = useState([]);
+  const [orders, setOrders] = useState(CUSTOMER_ORDERS);
+  const [isOrderSummaryOpen, setIsOrderSummaryOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  const cartItems = cart
+    .map((item) => ({
+      ...item,
+      product: MARKETPLACE_PRODUCTS.find((product) => product.id === item.id),
+    }))
+    .filter((item) => item.product);
+  const cartItemCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+
+  const addToCart = (product) => {
+    setCart((items) => {
+      const existingItem = items.find((item) => item.id === product.id);
+      if (existingItem) {
+        return items.map((item) =>
+          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      return [...items, { id: product.id, quantity: 1 }];
+    });
+    showNotice(`${product.title} ditambahkan ke ringkasan pesanan.`);
+  };
+
+  const updateCartQuantity = (productId, quantity) => {
+    setCart((items) =>
+      items.map((item) =>
+        item.id === productId ? { ...item, quantity: Math.max(1, quantity) } : item
+      )
+    );
+  };
+
+  const removeCartItem = (productId) => {
+    setCart((items) => items.filter((item) => item.id !== productId));
+  };
+
+  const handleCreateOrder = ({
+    cartItems: orderedItems,
+    itemCount: totalUnits,
+    orderType,
+    paymentPlan,
+    paymentMethod,
+    duration,
+    eventDate,
+    notes,
+    rentalTotal,
+    dpAmount,
+  }) => {
+    const firstItem = orderedItems[0]?.product;
+    const extraCount = orderedItems.length - 1;
+    const orderTitle = extraCount > 0
+      ? `${firstItem?.title || 'Pesanan'} (+${extraCount} produk lainnya)`
+      : firstItem?.title || 'Pesanan Baru';
+    const itemSummary = orderedItems
+      .map(({ product, quantity }) => `${product.title} (${quantity} ${product.priceUnit})`)
+      .join(', ');
+    const paymentSchemeLabel = paymentPlan === 'dp' ? 'DP 50%' : 'Pelunasan (Full)';
+    const formattedDate = eventDate
+      ? new Date(`${eventDate}T00:00:00`).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+      : new Date().toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
+
+    const newOrder = {
+      id: `HRM-${new Date().getFullYear()}-${String(Math.floor(100 + Math.random() * 900))}`,
+      date: formattedDate,
+      school: profile.school,
+      status: 'Menunggu Persetujuan Admin',
+      statusType: 'pending',
+      category: orderType === 'sewa' ? 'Sewa' : 'Pembelian',
+      title: orderTitle,
+      description: `${itemSummary}. Skema: ${paymentSchemeLabel} via ${paymentMethod}${
+        orderType === 'sewa' ? ` (${duration} hari)` : ''
+      }.${notes ? ` Catatan: ${notes}` : ''}`,
+      image: firstItem?.image || '/costumes/seragam-pasukan-drumband.jpg',
+      total: orderType === 'sewa' ? rentalTotal : 0,
+      dpAmount: orderType === 'sewa' ? dpAmount : 0,
+      paymentPlan,
+      paymentMethod,
+      items: `${totalUnits} unit`,
+      canRepeat: false,
+    };
+
+    setOrders((prev) => [newOrder, ...prev]);
+    setCart([]);
+    setIsOrderSummaryOpen(false);
+    navigateToPage('history');
+    showNotice('Pesanan dikonfirmasi via WhatsApp & masuk riwayat (Menunggu Persetujuan Admin).');
+  };
 
   useEffect(() => {
     const syncPageFromHash = () => {
@@ -77,8 +183,9 @@ export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onBackT
     if (activePage === 'marketplace') {
       return (
         <CustomerMarketplace
-          deliveryAddress={deliveryAddress}
-          onDeliveryAddressChange={setDeliveryAddress}
+          cartItemCount={cartItemCount}
+          onAddToCart={addToCart}
+          onOpenOrderSummary={() => setIsOrderSummaryOpen(true)}
         />
       );
     }
@@ -101,109 +208,225 @@ export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onBackT
       );
     }
 
-    return <OrderHistory onRepeatOrder={() => showNotice('Pesanan ulang siap dikonsultasikan dengan tim kami.')} />;
+    return (
+      <OrderHistory
+        orders={orders}
+        onRepeatOrder={() => showNotice('Pesanan ulang siap dikonsultasikan dengan tim kami.')}
+      />
+    );
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f7fb] font-sans text-slate-800">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
-        <a href="#" className="mb-8 flex items-center gap-3 px-2">
-          <img src="/logo.jpg" alt="Marching Pose" className="h-10 w-10 rounded-xl object-cover" />
-          <span>
-            <strong className="block text-sm font-extrabold text-navy-900">Marching Pose</strong>
-            <small className="block text-[10px] font-bold uppercase tracking-wider text-gold-700">
-              Drumband &amp; Kostum Yogyakarta
-            </small>
-          </span>
+    <div className="customer-dashboard min-h-screen bg-[#f5f7fb] font-sans text-slate-800">
+      {/* Desktop Collapsible Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-slate-200 bg-white py-5 transition-all duration-300 lg:flex ${
+          isSidebarOpen ? 'w-64 px-4' : 'w-20 px-3'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setIsSidebarOpen((open) => !open)}
+          aria-label={isSidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'}
+          title={isSidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'}
+          className="absolute -right-3 top-6 z-40 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-navy-900"
+        >
+          {isSidebarOpen ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+        </button>
+
+        <a
+          href="#"
+          className={`mb-8 flex items-center gap-3 ${isSidebarOpen ? 'px-2' : 'justify-center px-0'}`}
+        >
+          <img src="/logo.jpg" alt="Marching Pose" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
+          {isSidebarOpen && (
+            <span className="min-w-0">
+              <strong className="block truncate text-sm font-extrabold text-navy-900">Marching Pose</strong>
+              <small className="block text-[10px] font-bold uppercase leading-tight tracking-wider text-gold-700">
+                Drumband &amp; Kostum
+                <span className="block">Yogyakarta</span>
+              </small>
+            </span>
+          )}
         </a>
-        {onBackToStore && (
-          <button
-            type="button"
-            onClick={onBackToStore}
-            className="mb-5 flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-bold text-slate-500 hover:bg-slate-100 hover:text-navy-900"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Beranda
-          </button>
+
+        {isSidebarOpen && (
+          <p className="mb-2 px-3 text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+            Menu pelanggan
+          </p>
         )}
-
-        <div className="mb-6 rounded-2xl border border-slate-100 bg-slate-50 p-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-xs font-extrabold text-white">
-              {profile.school.slice(0, 1)}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-extrabold text-slate-800">{profile.school}</p>
-              <p className="mt-0.5 text-[10px] text-slate-500">{profile.contactName}</p>
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-2.5 text-[10px] font-semibold text-emerald-700">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Akun sekolah terverifikasi
-          </div>
-        </div>
-
-        <p className="mb-2 px-3 text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
-          Menu pelanggan
-        </p>
         <nav className="space-y-1">
           {CUSTOMER_NAVIGATION.map(({ id, label, icon: Icon, badge }) => (
             <button
               key={id}
               type="button"
+              title={!isSidebarOpen ? label : undefined}
               onClick={() => navigateToPage(id)}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition ${
+              className={`flex w-full items-center rounded-xl py-2.5 text-left text-xs font-bold transition ${
+                isSidebarOpen ? 'gap-2.5 px-3' : 'justify-center px-0'
+              } ${
                 activePage === id
                   ? 'bg-navy-900 text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-navy-900'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span className="flex-1">{label}</span>
-              {badge && (
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[8px] font-extrabold ${
-                    activePage === id ? 'bg-amber-300 text-navy-900' : 'bg-amber-100 text-amber-800'
-                  }`}
-                >
-                  {badge}
-                </span>
+              {isSidebarOpen && (
+                <>
+                  <span className="flex-1 truncate">{label}</span>
+                  {badge && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[8px] font-extrabold ${
+                        activePage === id ? 'bg-amber-300 text-navy-900' : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {badge}
+                    </span>
+                  )}
+                </>
               )}
             </button>
           ))}
         </nav>
 
-        <div className="mt-auto rounded-2xl bg-[#f5f7fb] p-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-navy-900">
-            <Headphones className="h-4 w-4 text-gold-600" />
-            Butuh bantuan?
+        <div className="mt-auto pt-4">
+          <div
+            className={`flex items-center rounded-2xl border border-slate-200/70 bg-slate-50/90 ${
+              isSidebarOpen ? 'gap-3 p-3' : 'flex-col gap-2 p-2'
+            }`}
+          >
+            <div
+              title={!isSidebarOpen ? `${profile.contactName} (${profile.school})` : undefined}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-900/10 text-sm font-extrabold text-navy-900"
+            >
+              {(profile.contactName || profile.school).slice(0, 1).toUpperCase()}
+            </div>
+            {isSidebarOpen && (
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-extrabold text-slate-900">{profile.contactName}</p>
+                <p className="mt-0.5 truncate text-[10px] font-medium text-slate-500">{profile.school}</p>
+              </div>
+            )}
+            {onLogout && (
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(true)}
+                aria-label="Keluar Akun"
+                title="Keluar Akun"
+                className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
           </div>
-          <p className="mt-1.5 text-[10px] leading-relaxed text-slate-500">
-            Tim layanan pelanggan siap membantu kebutuhan pesanan Anda.
-          </p>
-          <a
-            href="https://wa.me/6281251316106"
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 block rounded-lg bg-navy-900 px-2.5 py-2 text-center text-[10px] font-bold text-white hover:bg-navy-800"
-          >
-            Hubungi via WhatsApp
-          </a>
         </div>
-        {onLogout && (
-          <button
-            type="button"
-            onClick={onLogout}
-            className="mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] font-bold text-rose-600 hover:bg-rose-50"
-          >
-            <LogOut className="h-3.5 w-3.5" /> Keluar Akun
-          </button>
-        )}
       </aside>
 
-      <div className="lg:pl-64">
+      {/* Mobile Slide-Over Sidebar */}
+      {isMobileSidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 flex bg-slate-950/50 backdrop-blur-xs lg:hidden"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIsMobileSidebarOpen(false);
+          }}
+        >
+          <aside className="flex h-full w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 shadow-2xl">
+            <div className="mb-6 flex items-center justify-between px-1">
+              <a href="#" className="flex items-center gap-2.5">
+                <img src="/logo.jpg" alt="Marching Pose" className="h-9 w-9 rounded-xl object-cover" />
+                <span>
+                  <strong className="block text-sm font-extrabold text-navy-900">Marching Pose</strong>
+                  <small className="block text-[9px] font-bold uppercase leading-tight tracking-wider text-gold-700">
+                    Drumband &amp; Kostum
+                    <span className="block">Yogyakarta</span>
+                  </small>
+                </span>
+              </a>
+              <button
+                type="button"
+                aria-label="Tutup menu"
+                onClick={() => setIsMobileSidebarOpen(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mb-2 px-3 text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+              Menu pelanggan
+            </p>
+            <nav className="space-y-1">
+              {CUSTOMER_NAVIGATION.map(({ id, label, icon: Icon, badge }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    navigateToPage(id);
+                    setIsMobileSidebarOpen(false);
+                  }}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition ${
+                    activePage === id
+                      ? 'bg-navy-900 text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-navy-900'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="flex-1">{label}</span>
+                  {badge && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[8px] font-extrabold ${
+                        activePage === id ? 'bg-amber-300 text-navy-900' : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {badge}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+
+            <div className="mt-auto pt-4">
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-slate-50/90 p-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-900/10 text-sm font-extrabold text-navy-900">
+                  {(profile.contactName || profile.school).slice(0, 1).toUpperCase()}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-extrabold text-slate-900">{profile.contactName}</p>
+                  <p className="mt-0.5 truncate text-[10px] font-medium text-slate-500">{profile.school}</p>
+                </div>
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileSidebarOpen(false);
+                      setShowLogoutConfirm(true);
+                    }}
+                    aria-label="Keluar Akun"
+                    title="Keluar Akun"
+                    className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      <div className={`transition-all duration-300 ${isSidebarOpen ? 'lg:pl-64' : 'lg:pl-20'}`}>
         <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-7">
           <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsMobileSidebarOpen(true)}
+                aria-label="Buka menu sidebar"
+                className="inline-flex rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-50 hover:text-navy-900 lg:hidden"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
               <img src="/logo.jpg" alt="" className="h-8 w-8 rounded-lg object-cover lg:hidden" />
               <div>
                 <p className="text-[10px] font-semibold text-slate-400">Portal Pelanggan / {profile.school}</p>
@@ -213,20 +436,34 @@ export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onBackT
               </div>
             </div>
             <div className="flex items-center gap-2.5">
-              {onBackToStore && (
-                <button
-                  type="button"
-                  onClick={onBackToStore}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-[10px] font-bold text-slate-500 hover:bg-slate-100 hover:text-navy-900"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Beranda</span>
-                </button>
-              )}
               <div className="hidden items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px] text-slate-400 sm:flex">
                 <PackageCheck className="h-3.5 w-3.5" />
                 Semua pesanan Anda
               </div>
+              <button
+                type="button"
+                onClick={() => setIsOrderSummaryOpen(true)}
+                aria-label="Ringkasan Pesanan"
+                title="Ringkasan Pesanan"
+                className="relative rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 hover:text-navy-900"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                {cartItemCount > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#996515] px-1 text-[9px] font-extrabold text-white">
+                    {cartItemCount}
+                  </span>
+                )}
+              </button>
+              <a
+                href="https://wa.me/6281251316106"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Butuh bantuan? Hubungi via WhatsApp"
+                title="Butuh bantuan? Hubungi via WhatsApp"
+                className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 hover:text-navy-900"
+              >
+                <Headphones className="h-4 w-4" />
+              </a>
               <button
                 type="button"
                 aria-label="Notifikasi"
@@ -235,15 +472,6 @@ export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onBackT
                 <Bell className="h-4 w-4" />
                 <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
               </button>
-              <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-900 text-white">
-                  <UserRound className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold text-slate-800">{profile.contactName}</p>
-                  <p className="text-[9px] text-slate-400">Admin Sekolah</p>
-                </div>
-              </div>
             </div>
           </div>
         </header>
@@ -266,6 +494,59 @@ export default function CustomerDashboard({ customer = CUSTOMER_PROFILE, onBackT
 
         <main className="mx-auto max-w-[1440px] p-4 sm:p-7">{renderPage()}</main>
       </div>
+
+      <OrderSummaryDrawer
+        isOpen={isOrderSummaryOpen}
+        onClose={() => setIsOrderSummaryOpen(false)}
+        cartItems={cartItems}
+        itemCount={cartItemCount}
+        deliveryAddress={deliveryAddress}
+        onDeliveryAddressChange={setDeliveryAddress}
+        onUpdateQuantity={updateCartQuantity}
+        onRemoveItem={removeCartItem}
+        onSubmitOrder={handleCreateOrder}
+        onNotice={showNotice}
+      />
+
+      {showLogoutConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-confirm-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+              <LogOut className="h-5 w-5" />
+            </div>
+            <h2 id="logout-confirm-title" className="text-base font-extrabold text-slate-900">
+              Yakin ingin keluar?
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+              Anda akan keluar dari Portal Pelanggan dan diarahkan ke halaman Login / Register.
+            </p>
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLogoutConfirm(false);
+                  onLogout();
+                }}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-rose-700"
+              >
+                Ya, Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {notice && (
         <div role="status" className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl bg-navy-900 px-4 py-3 text-xs font-semibold text-white shadow-xl">

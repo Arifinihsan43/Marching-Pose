@@ -83,7 +83,7 @@ export default function RegisterPage({ onNavigate, onLoginSuccess }) {
                 Marching Pose
               </span>
               <span className="block text-[10px] font-semibold text-slate-500 uppercase tracking-widest">
-                DRUMBAND &amp; KOSTUM • IBU NUR HERWIYANTI
+                Drumband &amp; Kostum Yogyakarta
               </span>
             </div>
           </div>

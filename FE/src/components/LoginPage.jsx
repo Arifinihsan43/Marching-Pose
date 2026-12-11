@@ -77,7 +77,7 @@ export default function LoginPage({ onNavigate, onLoginSuccess, initialTab = 'ma
         role: 'Panitia Pengadaan',
       };
       if (onLoginSuccess) onLoginSuccess(user);
-      onNavigate('landing');
+      else onNavigate('customer');
     }, 600);
   };
 
@@ -113,7 +113,7 @@ export default function LoginPage({ onNavigate, onLoginSuccess, initialTab = 'ma
         role: registerRole === 'sekolah' ? 'Panitia Pengadaan Sekolah' : 'Pembina Sanggar / Komunitas',
       };
       if (onLoginSuccess) onLoginSuccess(newUser);
-      onNavigate('landing');
+      else onNavigate('customer');
     }, 700);
   };
 
@@ -129,7 +129,7 @@ export default function LoginPage({ onNavigate, onLoginSuccess, initialTab = 'ma
         role: 'Kepala Sekolah / Penanggung Jawab',
       };
       if (onLoginSuccess) onLoginSuccess(user);
-      onNavigate('landing');
+      else onNavigate('customer');
     }, 500);
   };
 
@@ -193,13 +193,13 @@ export default function LoginPage({ onNavigate, onLoginSuccess, initialTab = 'ma
                 Marching Pose
               </span>
               <span className="block text-[10px] font-bold text-amber-300/90 uppercase tracking-[0.2em]">
-                DRUMBAND &bull; IBU NUR HERWIYANTI
+                Drumband &amp; Kostum Yogyakarta
               </span>
             </div>
           </div>
 
           <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/10 text-amber-200 border border-white/15 backdrop-blur-md">
-            Yogyakarta &bull; Sejak 2014
+            Yogyakarta &bull; Sejak 2005
           </span>
         </div>
 
@@ -297,7 +297,7 @@ export default function LoginPage({ onNavigate, onLoginSuccess, initialTab = 'ma
                 Marching Pose
               </span>
               <span className="block text-[9px] font-bold text-amber-700 uppercase tracking-widest">
-                IBU NUR HERWIYANTI
+                Drumband &amp; Kostum Yogyakarta
               </span>
             </div>
           </div>

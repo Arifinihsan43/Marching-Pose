@@ -2,11 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
-  Clock3,
-  CreditCard,
-  Info,
-  MessageCircle,
-  Minus,
   Music2,
   Package,
   Plus,
@@ -14,11 +9,9 @@ import {
   Shirt,
   ShoppingBag,
   ShoppingCart,
-  Trash2,
-  Truck,
   X,
 } from 'lucide-react';
-import { PRODUCTS, WORKSHOP_INFO } from '../data/mockData';
+import { PRODUCTS } from '../data/mockData';
 import { CUSTOMER_MARKETPLACE_PRODUCTS } from '../data/customerMarketplaceProducts';
 
 const MARKETPLACE_PRODUCTS = [...PRODUCTS, ...CUSTOMER_MARKETPLACE_PRODUCTS];
@@ -37,21 +30,14 @@ const formatRupiah = (amount) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
-function getRentalTotal(product, quantity, duration) {
-  return product.price * quantity * (/hari/i.test(product.priceUnit) ? duration : 1);
-}
-
-export default function CustomerMarketplace({ deliveryAddress, onDeliveryAddressChange }) {
+export default function CustomerMarketplace({
+  cartItemCount = 0,
+  onAddToCart,
+  onOpenOrderSummary,
+}) {
   const [category, setCategory] = useState('all');
   const [search, setSearch] = useState('');
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [cart, setCart] = useState([]);
-  const [orderType, setOrderType] = useState('sewa');
-  const [paymentPlan, setPaymentPlan] = useState('dp');
-  const [duration, setDuration] = useState(1);
-  const [eventDate, setEventDate] = useState('');
-  const [notes, setNotes] = useState('');
-  const [notice, setNotice] = useState('');
 
   const visibleProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -70,81 +56,8 @@ export default function CustomerMarketplace({ deliveryAddress, onDeliveryAddress
     });
   }, [category, search]);
 
-  const cartItems = cart
-    .map((item) => ({
-      ...item,
-      product: MARKETPLACE_PRODUCTS.find((product) => product.id === item.id),
-    }))
-    .filter((item) => item.product);
-  const itemCount = cartItems.reduce((total, item) => total + item.quantity, 0);
-  const rentalTotal = cartItems.reduce(
-    (total, item) => total + getRentalTotal(item.product, item.quantity, duration),
-    0
-  );
-  const hasDummyPrice = cartItems.some((item) => item.product.isDummyPrice);
-
-  const showNotice = (message) => {
-    setNotice(message);
-    window.setTimeout(() => setNotice(''), 3500);
-  };
-
   const addToCart = (product) => {
-    setCart((items) => {
-      const existingItem = items.find((item) => item.id === product.id);
-      if (existingItem) {
-        return items.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      return [...items, { id: product.id, quantity: 1 }];
-    });
-    showNotice(`${product.title} ditambahkan ke ringkasan pesanan.`);
-  };
-
-  const updateQuantity = (productId, quantity) => {
-    setCart((items) =>
-      items.map((item) =>
-        item.id === productId ? { ...item, quantity: Math.max(1, quantity) } : item
-      )
-    );
-  };
-
-  const sendOrderRequest = (event) => {
-    event.preventDefault();
-    if (!cartItems.length) return;
-
-    const productsMessage = cartItems
-      .map(({ product, quantity }) => {
-        const dummyLabel = product.isDummyPrice ? ' - harga dummy' : '';
-        return `- ${product.title} (${quantity} ${product.priceUnit})${dummyLabel}`;
-      })
-      .join('\n');
-    const message = [
-      'Halo Marching Pose Yogyakarta, saya ingin mengajukan pesanan melalui Marketplace Pelanggan.',
-      '',
-      `*Jenis pesanan:* ${orderType === 'sewa' ? 'Sewa' : 'Permintaan pembelian / penawaran harga'}`,
-      '*Daftar produk:*',
-      productsMessage,
-      orderType === 'sewa' ? `*Durasi sewa:* ${duration} hari` : null,
-      `*Tanggal kegiatan:* ${eventDate || 'Belum ditentukan'}`,
-      `*Skema pembayaran:* ${paymentPlan === 'dp' ? 'DP' : 'Pelunasan'}`,
-      orderType === 'sewa'
-        ? `*Estimasi tarif${hasDummyPrice ? ' (termasuk harga dummy, bukan harga resmi)' : ' katalog'}:* ${formatRupiah(rentalTotal)}`
-        : '*Harga pembelian:* Mohon penawaran',
-      `*Alamat pengiriman:* ${deliveryAddress}`,
-      `*Catatan spesifikasi/kebutuhan:* ${notes.trim() || 'Tidak ada catatan tambahan'}`,
-      '',
-      'Mohon konfirmasi ketersediaan, rincian harga, dan administrasi pesanan. Terima kasih.',
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    window.open(
-      `https://wa.me/${WORKSHOP_INFO.whatsappNumber}?text=${encodeURIComponent(message)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
-    showNotice('Permintaan dibuka di WhatsApp. Pesanan belum tersimpan di aplikasi.');
+    if (onAddToCart) onAddToCart(product);
   };
 
   return (
@@ -163,10 +76,14 @@ export default function CustomerMarketplace({ deliveryAddress, onDeliveryAddress
               kirim permintaan melalui WhatsApp.
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-xl bg-[#f8faff] px-3 py-2 text-[10px] font-semibold text-slate-600">
+          <button
+            type="button"
+            onClick={onOpenOrderSummary}
+            className="flex items-center gap-2 rounded-xl bg-[#f8faff] px-3 py-2 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-navy-900"
+          >
             <ShoppingCart className="h-4 w-4 text-navy-800" />
-            {itemCount} item dalam pesanan
-          </div>
+            {cartItemCount} item dalam pesanan
+          </button>
         </div>
 
         <label className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
@@ -199,17 +116,16 @@ export default function CustomerMarketplace({ deliveryAddress, onDeliveryAddress
         </div>
       </section>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.8fr)]">
-        <section>
-          <div className="mb-3">
-            <h3 className="text-sm font-extrabold text-navy-900">Produk untuk kebutuhan Anda</h3>
-            <p className="mt-0.5 text-[10px] text-slate-500">
-              Menampilkan {visibleProducts.length} dari {MARKETPLACE_PRODUCTS.length} produk
-            </p>
-          </div>
+      <section>
+        <div className="mb-3">
+          <h3 className="text-sm font-extrabold text-navy-900">Produk untuk kebutuhan Anda</h3>
+          <p className="mt-0.5 text-[10px] text-slate-500">
+            Menampilkan {visibleProducts.length} dari {MARKETPLACE_PRODUCTS.length} produk
+          </p>
+        </div>
 
-          {visibleProducts.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+        {visibleProducts.length ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {visibleProducts.map((product) => (
                 <article
                   key={product.id}
@@ -236,7 +152,7 @@ export default function CustomerMarketplace({ deliveryAddress, onDeliveryAddress
                     <h4 className="line-clamp-2 min-h-9 text-xs font-extrabold leading-relaxed text-navy-900">
                       {product.title}
                     </h4>
-                    <p className="mt-1.5 line-clamp-2 min-h-8 text-[9px] leading-relaxed text-slate-500">
+                    <p className="customer-product-description mt-1.5 line-clamp-2 min-h-8 text-[9px] leading-relaxed text-slate-500">
                       {product.desc}
                     </p>
                     <div className="mt-3 flex items-end justify-between gap-2">
@@ -273,215 +189,7 @@ export default function CustomerMarketplace({ deliveryAddress, onDeliveryAddress
               <p className="mt-1 text-[10px] text-slate-400">Coba kata kunci atau kategori yang berbeda.</p>
             </div>
           )}
-        </section>
-
-        <aside className="xl:sticky xl:top-24 xl:max-h-[calc(100vh-6rem)] xl:overscroll-contain xl:overflow-y-auto">
-          <form onSubmit={sendOrderRequest} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="sticky top-0 z-10 flex items-center justify-between bg-navy-900 px-4 py-3.5 text-white">
-              <div>
-                <h3 className="text-xs font-extrabold">Ringkasan Pesanan</h3>
-                <p className="mt-0.5 text-[9px] text-white/65">{itemCount} produk dipilih</p>
-              </div>
-              <ShoppingCart className="h-4 w-4 text-amber-300" />
-            </div>
-
-            <div className="max-h-64 space-y-3 overflow-y-auto p-4">
-              {cartItems.length ? (
-                cartItems.map(({ product, quantity }) => (
-                  <div key={product.id} className="flex gap-2.5 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
-                    <img src={product.image} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
-                    <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-[9px] font-extrabold leading-relaxed text-navy-900">{product.title}</p>
-                      <p className="mt-0.5 text-[8px] text-slate-400">                      {formatRupiah(product.price)} / {product.priceUnit}
-                      {product.isDummyPrice && <span className="ml-1 font-bold text-amber-700">(dummy)</span>}</p>
-                      <div className="mt-1.5 flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          aria-label={`Kurangi jumlah ${product.title}`}
-                          onClick={() => updateQuantity(product.id, quantity - 1)}
-                          className="rounded border border-slate-200 p-1 text-slate-500 hover:bg-slate-50"
-                        >
-                          <Minus className="h-2.5 w-2.5" />
-                        </button>
-                        <span className="min-w-5 text-center text-[9px] font-bold text-slate-700">{quantity}</span>
-                        <button
-                          type="button"
-                          aria-label={`Tambah jumlah ${product.title}`}
-                          onClick={() => updateQuantity(product.id, quantity + 1)}
-                          className="rounded border border-slate-200 p-1 text-slate-500 hover:bg-slate-50"
-                        >
-                          <Plus className="h-2.5 w-2.5" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Hapus ${product.title}`}
-                          onClick={() => setCart((items) => items.filter((item) => item.id !== product.id))}
-                          className="ml-auto rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="py-3 text-center">
-                  <ShoppingBag className="mx-auto h-6 w-6 text-slate-300" />
-                  <p className="mt-2 text-[10px] font-semibold text-slate-500">Belum ada produk dipilih</p>
-                  <p className="mt-1 text-[9px] text-slate-400">Tambahkan produk untuk menyusun permintaan.</p>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-4 border-t border-slate-100 p-4">
-              <fieldset>
-                <legend className="mb-2 text-[9px] font-extrabold uppercase tracking-wider text-slate-500">
-                  Jenis pesanan
-                </legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    ['sewa', 'Sewa'],
-                    ['pembelian', 'Pembelian'],
-                  ].map(([value, label]) => (
-                    <label
-                      key={value}
-                      className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-[9px] font-bold ${
-                        orderType === value ? 'border-navy-900 bg-blue-50 text-navy-900' : 'border-slate-200 text-slate-500'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="orderType"
-                        value={value}
-                        checked={orderType === value}
-                        onChange={() => setOrderType(value)}
-                        className="accent-[#0f2744]"
-                      />
-                      {label}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              {orderType === 'sewa' && (
-                <label className="block text-[9px] font-bold text-slate-600">
-                  Durasi sewa (hari)
-                  <span className="mt-1 flex items-center gap-2">
-                    <Clock3 className="h-3.5 w-3.5 text-slate-400" />
-                    <input
-                      type="number"
-                      min="1"
-                      max="60"
-                      value={duration}
-                      onChange={(event) => setDuration(Math.max(1, Number(event.target.value) || 1))}
-                      className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-[10px] outline-none focus:border-navy-700"
-                    />
-                  </span>
-                </label>
-              )}
-
-              <label className="block text-[9px] font-bold text-slate-600">
-                Tanggal kegiatan / kebutuhan
-                <input
-                  type="date"
-                  value={eventDate}
-                  onChange={(event) => setEventDate(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-2 text-[10px] outline-none focus:border-navy-700"
-                />
-              </label>
-
-              <label className="block text-[9px] font-bold text-slate-600">
-                Alamat tujuan pengiriman *
-                <span className="mt-1 flex items-start gap-2 rounded-lg border border-slate-200 px-2.5 py-2">
-                  <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                  <textarea
-                    required
-                    rows="3"
-                    value={deliveryAddress}
-                    onChange={(event) => onDeliveryAddressChange(event.target.value)}
-                    placeholder="Alamat akan terisi dari profil pelanggan"
-                    className="w-full resize-y text-[10px] font-normal outline-none"
-                  />
-                </span>
-              </label>
-
-              <fieldset>
-                <legend className="mb-2 flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-500">
-                  <CreditCard className="h-3 w-3" /> Skema pembayaran
-                </legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    ['dp', 'Pembayaran DP'],
-                    ['lunas', 'Pelunasan'],
-                  ].map(([value, label]) => (
-                    <label
-                      key={value}
-                      className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-[9px] font-bold ${
-                        paymentPlan === value ? 'border-navy-900 bg-blue-50 text-navy-900' : 'border-slate-200 text-slate-500'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentPlan"
-                        value={value}
-                        checked={paymentPlan === value}
-                        onChange={() => setPaymentPlan(value)}
-                        className="accent-[#0f2744]"
-                      />
-                      {label}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <label className="block text-[9px] font-bold text-slate-600">
-                Spesifikasi / catatan khusus
-                <textarea
-                  rows="3"
-                  value={notes}
-                  onChange={(event) => setNotes(event.target.value)}
-                  placeholder="Ukuran, pilihan warna, kebutuhan acara, atau catatan lainnya"
-                  className="mt-1 w-full resize-y rounded-lg border border-slate-200 px-2.5 py-2 text-[10px] font-normal outline-none focus:border-navy-700"
-                />
-              </label>
-
-              <div className="rounded-xl bg-[#f7f9fc] p-3">
-                <div className="flex items-center justify-between text-[9px]">
-                  <span className="font-semibold text-slate-500">
-                    {orderType === 'sewa'
-                      ? hasDummyPrice
-                        ? 'Estimasi (termasuk harga dummy)'
-                        : 'Estimasi tarif katalog'
-                      : 'Harga pembelian'}
-                  </span>
-                  <strong className="text-xs font-black text-navy-900">
-                    {orderType === 'sewa' ? formatRupiah(rentalTotal) : 'Konfirmasi'}
-                  </strong>
-                </div>
-                <p className="mt-1.5 flex items-start gap-1.5 text-[8px] leading-relaxed text-slate-400">
-                  <Info className="mt-0.5 h-3 w-3 shrink-0" />
-                  {orderType === 'sewa'
-                    ? hasDummyPrice
-                      ? 'Total ini memakai harga dummy untuk produk baru, bukan harga resmi. Harga final dan ongkir dikonfirmasi tim Marching Pose.'
-                      : 'Estimasi belum termasuk ongkir dan akan dikonfirmasi tim Marching Pose.'
-                    : 'Harga pembelian akan dikonfirmasi tim Marching Pose melalui WhatsApp.'}
-                </p>
-              </div>
-
-              <button
-                type="submit"
-                disabled={!cartItems.length}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#996515] px-4 py-3 text-[10px] font-extrabold text-white transition hover:bg-[#805310] disabled:cursor-not-allowed disabled:bg-slate-300"
-              >
-                <MessageCircle className="h-4 w-4" /> Buat Permintaan via WhatsApp
-              </button>
-              <p className="text-center text-[8px] leading-relaxed text-slate-400">
-                Permintaan dibuka sebagai pesan WhatsApp. Pesanan belum tersimpan di aplikasi.
-              </p>
-            </div>
-          </form>
-        </aside>
-      </div>
+      </section>
 
       {selectedProduct && (
         <div
@@ -581,11 +289,6 @@ export default function CustomerMarketplace({ deliveryAddress, onDeliveryAddress
         </div>
       )}
 
-      {notice && (
-        <div role="status" className="fixed bottom-5 right-5 z-[60] max-w-sm rounded-xl bg-navy-900 px-4 py-3 text-xs font-semibold text-white shadow-xl">
-          {notice}
-        </div>
-      )}
     </div>
   );
 }

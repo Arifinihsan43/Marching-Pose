@@ -11,22 +11,32 @@ import {
 import { WORKSHOP_INFO } from '../data/mockData';
 import AdminDashboard from './AdminDashboard';
 
+const VALID_ADMIN_KEYS = ['12345678', 'HARM-2025-ADMIN'];
+const ADMIN_SESSION_STORAGE_KEY = 'marchingpose_admin_session';
+
 export default function AdminLoginPage({ onNavigate, onAdminLoginSuccess }) {
   // Login form state
-  const [accessKey, setAccessKey] = useState('HARM-2025-ADMIN');
+  const [accessKey, setAccessKey] = useState('');
   const [showKey, setShowKey] = useState(false);
-  const [rememberSession, setRememberSession] = useState(true);
+  const [rememberSession, setRememberSession] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Default to showing the Dashboard Admin - Ibu Nur Herwiyanti
-  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  // Require master key verification first before entering Portal Admin
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    try {
+      return localStorage.getItem(ADMIN_SESSION_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
     setErrorMsg('');
 
-    if (!accessKey.trim()) {
+    const trimmedKey = accessKey.trim();
+    if (!trimmedKey) {
       setErrorMsg('Kode akses admin tidak boleh kosong.');
       return;
     }
@@ -35,15 +45,42 @@ export default function AdminLoginPage({ onNavigate, onAdminLoginSuccess }) {
 
     setTimeout(() => {
       setIsLoading(false);
+
+      if (!VALID_ADMIN_KEYS.includes(trimmedKey)) {
+        setErrorMsg('Key akses admin tidak valid. Silakan periksa kembali atau klik "Lupa Kunci?".');
+        return;
+      }
+
+      try {
+        if (rememberSession) {
+          localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, 'true');
+        } else {
+          localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+        }
+      } catch {
+        // ignore storage errors
+      }
+
       setIsAuthenticated(true);
       if (onAdminLoginSuccess) {
         onAdminLoginSuccess({
           role: 'Super Admin',
           name: 'Ibu Nur Herwiyanti (Workshop Admin)',
-          key: accessKey,
+          key: trimmedKey,
         });
       }
     }, 400);
+  };
+
+  const handleLockPanel = () => {
+    setIsAuthenticated(false);
+    setAccessKey('');
+    setErrorMsg('');
+    try {
+      localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
   };
 
   // If authenticated, render the dedicated Sisi Pemilik (Dashboard Admin - Ibu Nur Herwiyanti)
@@ -51,7 +88,7 @@ export default function AdminLoginPage({ onNavigate, onAdminLoginSuccess }) {
     return (
       <AdminDashboard
         onNavigate={onNavigate}
-        onLockPanel={() => setIsAuthenticated(false)}
+        onLockPanel={handleLockPanel}
       />
     );
   }
@@ -67,7 +104,7 @@ export default function AdminLoginPage({ onNavigate, onAdminLoginSuccess }) {
       {/* Top Left Navigation Button */}
       <header className="pt-6 sm:pt-8 px-6 sm:px-10 z-10">
         <button
-          onClick={() => onNavigate('landing')}
+          onClick={() => onNavigate('login')}
           className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all group"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-slate-500 group-hover:-translate-x-0.5 transition-transform" />
@@ -128,9 +165,13 @@ export default function AdminLoginPage({ onNavigate, onAdminLoginSuccess }) {
                 <input
                   type={showKey ? 'text' : 'password'}
                   required
-                  placeholder="Masukkan kode master key"
+                  autoFocus
+                  placeholder="Masukkan key (contoh: 12345678)"
                   value={accessKey}
-                  onChange={(e) => setAccessKey(e.target.value)}
+                  onChange={(e) => {
+                    setAccessKey(e.target.value);
+                    if (errorMsg) setErrorMsg('');
+                  }}
                   className="w-full px-3.5 py-3 bg-[#f0f4f9] border border-slate-200/90 rounded-xl font-mono font-bold tracking-widest text-slate-900 text-xs sm:text-sm focus:ring-2 focus:ring-[#0f2744] focus:bg-white outline-none transition-all pr-10"
                 />
                 <button
@@ -157,7 +198,7 @@ export default function AdminLoginPage({ onNavigate, onAdminLoginSuccess }) {
 
               <button
                 type="button"
-                onClick={() => alert('Master key default: HARM-2025-ADMIN\nHubungi tim IT untuk reset kunci.')}
+                onClick={() => alert('Master key default: 12345678\nHubungi tim IT untuk reset kunci.')}
                 className="text-xs text-slate-500 hover:text-amber-800 hover:underline"
               >
                 Lupa Kunci?
@@ -171,7 +212,7 @@ export default function AdminLoginPage({ onNavigate, onAdminLoginSuccess }) {
               className="w-full py-3.5 bg-[#0f2744] hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <ShieldCheck className="w-4 h-4 text-amber-400" />
-              <span>{isLoading ? 'Memvalidasi Enkripsi...' : 'Buka Dashboard Admin'}</span>
+              <span>{isLoading ? 'Memvalidasi Key...' : 'Masuk ke Portal Admin'}</span>
             </button>
 
           </form>
